@@ -1,0 +1,6 @@
+# Dữ liệu học viên không đưa lên GitHub
+*.xlsx
+*.xls
+*.csv
+.clasp.json
+.env

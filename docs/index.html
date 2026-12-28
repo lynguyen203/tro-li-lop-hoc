@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Lớp học piano</title>
+<meta name="claude:search" content="Website lớp học piano bằng tiếng Việt: kho bài giảng nhạc lý từ cơ bản đến nâng cao, lộ trình học, kho sheet nhạc cổ điển và hiện đại, thống kê theo độ khó, bài test trình độ, form đăng ký học và trang đăng ký nghỉ học hoặc đổi lịch học. Giao diện nỉ đỏ với bàn phím piano bấm được. Có trang quản trị cho giáo viên.">
+<meta name="description" content="Bài giảng nhạc lý, lộ trình học, sheet nhạc cổ điển và hiện đại, test trình độ và đăng ký học piano.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Noto+Music&family=Playfair+Display:wght@700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1a1214;--mute:#66585b;--line:#ddd3d4;--card:#fff;--tint:#f8e9eb;--felt:#a3152b;--act:#a3152b;--c1:#b3182f;--c2:#2f7fc4;--edge:#9a8a8d}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#161011;--ink:#f5eeee;--mute:#b9a9ac;--line:#41343a;--card:#1f1719;--tint:#2b1a1e;--felt:#7d1022;--act:#ff8d9b;--c1:#e0475a;--c2:#3f8fd2;--edge:#75646a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#161011;--ink:#f5eeee;--mute:#b9a9ac;--line:#41343a;--card:#1f1719;--tint:#2b1a1e;--felt:#7d1022;--act:#ff8d9b;--c1:#e0475a;--c2:#3f8fd2;--edge:#75646a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(30px,4vw,42px)}h3{font-size:21px}
+p{margin:0;max-width:68ch}a{color:var(--act)}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{cursor:pointer;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--card);padding:8px 16px}
+.pri{background:var(--felt);border-color:var(--felt);color:#fff;font-weight:600}
+button:hover{border-color:var(--act)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--edge);border-radius:6px;background:var(--card)}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--c1);flex:none;margin:3px 0 0}
+label>span{display:block;font-weight:500;font-size:15px;margin-bottom:4px}
+header{background:#150d0f;color:#fff;position:relative;z-index:5}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding-block:8px}
+.brand{font:700 21px "Playfair Display",Georgia,serif;color:#fff;text-decoration:none;padding:8px 0;margin-right:auto}
+nav{display:flex;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#e6dadc;text-decoration:none;padding:10px 12px;font-size:15px;border-bottom:3px solid transparent}
+nav a:hover{color:#fff}nav a[aria-current]{color:#fff;border-color:#e0475a}
+#demo{background:var(--tint);font-size:14px}#demo .wrap{padding-block:8px}
+#demo p{max-width:none}
+main>section{padding-block:clamp(28px,4vw,56px)}
+main>section[hidden]{display:none}
+#home{padding:0}
+.hero{background:var(--felt);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center;padding-block:clamp(28px,4vw,52px)}
+.hero p{margin:16px 0 24px;font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hero .btn{background:#fff;color:#7d1022;border-color:#fff;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+.hero .gh{background:transparent;color:#fff}
+.page{background:#fff;color:#1a1214;padding:16px 20px;border-radius:3px;box-shadow:0 14px 0 -6px #5f0b1a;transform:rotate(1.2deg)}
+.page output{display:block;font-weight:600;text-align:center}
+.staff{display:block;width:100%;max-width:420px;color:inherit}
+.keys{background:#150d0f;padding-top:12px;overflow-x:auto;border-top:6px solid #5f0b1a}
+.kb{position:relative;display:flex;min-width:840px;height:clamp(170px,24vw,280px)}
+.kb button{padding:0;border-radius:0 0 7px 7px}
+.w{flex:1;background:linear-gradient(#e9e3e3,#fff 14%);border:1px solid #6d6163;color:#5b4d50;display:flex;align-items:flex-end;justify-content:center;font-size:14px;padding-bottom:10px!important}
+.b{position:absolute;top:0;width:4.2%;height:61%;background:linear-gradient(#120b0c,#3a2f31 86%,#0c0708 87%);border:1px solid #000;transform:translateX(-50%)}
+.kb .on.w{background:#f6bcc4}.kb .on.b{background:#a3152b}
+.doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.doors a{padding:28px 24px 28px 0;color:inherit;text-decoration:none;display:block}
+.doors a+a{padding-left:24px;border-left:1px solid var(--line)}
+.doors b{display:block;font:700 44px/1.1 "Playfair Display",Georgia,serif;color:var(--act)}
+.doors strong{display:block}.doors a:hover strong{text-decoration:underline}
+.head{display:grid;gap:10px;margin-bottom:24px}
+.head p,.mute{color:var(--mute)}
+.filters{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:12px;margin-bottom:12px}
+.filters.f3{grid-template-columns:2fr 1fr 1fr}
+.list{border-top:2px solid var(--ink)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 150px 120px auto;gap:6px 20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.item p{font-size:15px;color:var(--mute)}
+.diff{display:inline-flex;gap:3px;align-items:center;font-size:14px;white-space:nowrap}
+.diff i{width:9px;height:20px;border:1px solid var(--ink);border-radius:0 0 2px 2px}.diff i.f{background:var(--ink)}
+.diff span{margin-left:6px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 40px;padding:26px 0;border-top:2px solid var(--ink)}
+.stage.here{background:var(--tint);box-shadow:0 0 0 100vmax var(--tint);clip-path:inset(0 -100vmax)}
+.stage ul{list-style:none;margin:0;padding:0}
+.stage li{display:flex;gap:12px;align-items:flex-start;padding:4px 0}
+.stage li button{border:0;background:none;padding:0;min-height:32px;text-align:left;text-decoration:underline;text-underline-offset:3px;flex:1}
+.bar{height:10px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--c1)}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;margin-block:8px 28px}
+.ch{border-top:2px solid var(--ink);padding-top:16px}
+.cr{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;width:100%;border:0;background:none;padding:8px 0;text-align:left;align-items:center;font-size:15px;border-radius:0}
+.cr:hover{background:var(--tint)}
+.cr div div{display:flex;align-items:center;gap:8px;height:20px;margin:2px 0;font-size:14px}
+.cr i{height:14px;border-radius:0 4px 4px 0;background:var(--c1)}.cr i.m{background:var(--c2)}
+.leg{display:flex;gap:18px;font-size:14px;min-height:26px}.leg i{display:inline-block;width:12px;height:12px;border-radius:2px;background:var(--c1);margin-right:6px}.leg i.m{background:var(--c2)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right}summary{cursor:pointer;padding:10px 0;font-weight:500}
+.quiz{max-width:760px}
+.q{border:0;padding:0;margin:0}.q legend{font:700 26px/1.25 "Playfair Display",Georgia,serif;padding:0;margin-bottom:14px}
+.opt{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:6px;margin-bottom:8px;cursor:pointer}
+.opt:has(:checked){border-color:var(--act);background:var(--tint)}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-bottom:24px}
+.res b.big{font:700 48px/1.1 "Playfair Display",Georgia,serif;color:var(--act);display:block;margin-bottom:10px}
+.reg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;max-width:820px}
+.full{grid-column:1/-1}.hp{position:absolute;left:-9999px}
+.msg{padding:14px 16px;background:var(--tint);border-radius:6px;white-space:pre-line;overflow-wrap:anywhere}.msg:empty{display:none}
+dialog{border:0;border-radius:8px;background:var(--card);color:var(--ink);width:min(720px,calc(100vw - 24px));max-height:88vh;padding:24px;overflow:auto}
+dialog.old{display:none}dialog.old[open]{display:block;position:fixed;z-index:20;top:6vh;left:12px;right:12px;margin:auto;box-shadow:0 0 0 100vmax #150d0fb3}
+dialog::backdrop{background:#150d0fb3}
+dialog .top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:12px}
+dialog p,dialog ul{margin:0 0 12px}
+.sheetbg{background:#fff;color:#1a1214;border-radius:4px;padding:8px;margin:12px 0}
+form.ed{display:grid;gap:14px}
+.tabs{display:flex;overflow-x:auto;gap:6px;margin-bottom:18px}.tabs button{flex:none}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.adm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.adm p{font-size:14px;color:var(--mute);max-width:none;white-space:pre-line;overflow-wrap:anywhere}
+#admin h3{margin-bottom:6px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:20px 0}.kpi div{border-top:2px solid var(--ink);padding-top:10px}.kpi b{display:block;font:700 38px/1.1 "Playfair Display",Georgia,serif;color:var(--act)}
+.st{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,1.2fr) auto;gap:8px 24px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.st p{font-size:14px;color:var(--mute)}.st .bar,.pb .bar{margin:4px 0}
+.pb{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.mk{display:grid;grid-template-columns:minmax(0,1fr) 150px 170px;gap:8px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.mk em{font-style:normal;font-size:14px;color:var(--act);display:block}
+.wk{border-top:2px solid var(--ink);padding-top:14px;margin-top:26px}
+.ls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.ls p{font-size:15px;color:var(--mute)}.ls .off{text-decoration:line-through}.ls .full label{max-width:300px;flex:1 1 200px}
+footer{background:#150d0f;color:#e6dadc}footer .wrap{padding-block:24px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer a{color:#fff}
+@media(max-width:820px){.hero .wrap,.charts,.res,.stage{grid-template-columns:minmax(0,1fr)}.doors{grid-template-columns:1fr 1fr}.doors a,.doors a+a{padding:18px 12px 18px 0;border:0}.filters,.filters.f3{grid-template-columns:1fr 1fr}.filters>:first-child{grid-column:1/-1}.item{grid-template-columns:minmax(0,1fr) auto}.item>:first-child{grid-column:1/-1}.item .lv{display:none}}
+@media(max-width:820px){.st{grid-template-columns:minmax(0,1fr)}.mk{grid-template-columns:1fr 1fr}.mk>:first-child{grid-column:1/-1}}
+@media(max-width:560px){.ls{grid-template-columns:minmax(0,1fr)}.kpi{gap:12px}.reg{grid-template-columns:minmax(0,1fr)}.adm{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div class="wrap"><a class="brand" href="#home">Lớp học piano</a><nav aria-label="Chính">
+<a href="#bai-giang">Bài giảng</a><a href="#lo-trinh">Lộ trình</a><a href="#sheet-nhac">Sheet nhạc</a><a href="#thong-ke">Thống kê</a><a href="#kiem-tra">Test trình độ</a><a href="#dang-ky">Đăng ký học</a><a href="#lich-hoc">Nghỉ, đổi lịch</a><a href="#hoc-phi">Học phí</a></nav></div></header>
+<div id="demo" hidden><div class="wrap"><p>Bản xem thử với nội dung mẫu. Dữ liệu chỉ lưu trên trình duyệt này và form đăng ký chưa gửi mail.</p></div></div>
+<main>
+<section id="home">
+ <div class="hero"><div class="wrap"><div><h1>Học nhạc lý và piano theo lộ trình rõ ràng</h1><p>Làm bài test trình độ, xem mình nên bắt đầu từ giai đoạn nào, rồi học từng bài và chọn sheet nhạc đúng độ khó.</p><div class="row"><a class="btn" href="#kiem-tra">Làm bài test trình độ</a><a class="btn gh" href="#lo-trinh">Xem lộ trình</a></div></div>
+ <div class="page"><div id="live"></div><output id="liveName">Chạm một phím đàn để nghe và xem nốt</output></div></div>
+ <div class="keys"><div class="kb" id="kb"></div></div></div>
+ <div class="wrap doors" id="doors"></div>
+</section>
+<section id="bai-giang" class="wrap" hidden><div class="head"><h2>Kho bài giảng nhạc lý</h2><p>Từ cơ bản đến nâng cao. Độ khó tính theo thang 1 đến 5.</p></div>
+ <div class="filters"><label><span>Tìm bài giảng</span><input id="lq" type="search" placeholder="Tên bài, nội dung"></label><label><span>Trình độ</span><select id="ll"></select></label><label><span>Chủ đề</span><select id="lt"></select></label><label><span>Độ khó</span><select id="ld"></select></label></div>
+ <p class="mute" id="ln" role="status"></p><div class="list" id="lessons"></div></section>
+<section id="lo-trinh" class="wrap" hidden><div class="head"><h2>Lộ trình học</h2><p>Học lần lượt từng giai đoạn. Đánh dấu bài đã học để theo dõi tiến độ; phần đánh dấu lưu trên thiết bị này.</p><div id="prog"></div></div><div id="stages"></div></section>
+<section id="sheet-nhac" class="wrap" hidden><div class="head"><h2>Kho sheet nhạc</h2><div class="row" id="groups" role="group" aria-label="Nhóm nhạc"></div></div>
+ <div class="filters f3"><label><span>Tìm sheet nhạc</span><input id="sq" type="search" placeholder="Tên bản nhạc, tác giả"></label><label><span>Độ khó</span><select id="sd"></select></label><label><span>Sắp xếp</span><select id="ss"><option value="d">Dễ đến khó</option><option value="t">Tên A đến Z</option><option value="c">Tác giả</option></select></label></div>
+ <p class="mute" id="sn" role="status"></p><div class="list" id="sheets"></div></section>
+<section id="thong-ke" class="wrap" hidden><div class="head"><h2>Thống kê theo độ khó</h2><p>Bấm vào một dòng để mở danh sách tương ứng.</p></div><div class="charts" id="charts"></div><details><summary>Xem dạng bảng</summary><div class="scroll" id="stab"></div></details></section>
+<section id="kiem-tra" class="wrap" hidden><div class="head"><h2>Test trình độ cho người mới</h2></div><div class="quiz" id="quiz"></div></section>
+<section id="dang-ky" class="wrap" hidden><div class="head"><h2>Đăng ký học</h2><p>Gửi thông tin để giáo viên liên hệ. Ô có dấu * là bắt buộc.</p></div>
+ <form class="reg" id="reg"><label><span>Họ tên học viên *</span><input id="r-name" name="name" required maxlength="80" autocomplete="name"></label><label><span>Tuổi học viên</span><input id="r-age" name="age" type="number" min="3" max="99"></label>
+ <label class="full"><span>Họ tên phụ huynh (nếu học viên dưới 18 tuổi)</span><input id="r-guardian" name="guardian" maxlength="80"></label>
+ <label><span>Email *</span><input id="r-email" name="email" type="email" required maxlength="120" autocomplete="email"></label><label><span>Số điện thoại *</span><input id="r-phone" name="phone" type="tel" required maxlength="20" pattern="[0-9+ .\-]{8,20}" title="8 đến 20 ký tự: chữ số, dấu +, khoảng trắng" autocomplete="tel"></label>
+ <label><span>Trình độ</span><select id="r-level" name="level"><option>Chưa biết</option><option>Cơ bản</option><option>Trung cấp</option><option>Nâng cao</option></select></label><label><span>Thời gian có thể học</span><input id="r-time" name="time" maxlength="120" placeholder="Ví dụ: tối thứ 3, thứ 5"></label>
+ <label class="full"><span>Mục tiêu học</span><input id="r-goal" name="goal" maxlength="200"></label><label class="full"><span>Ghi chú</span><textarea id="r-note" name="note" rows="4" maxlength="1000"></textarea></label>
+ <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+ <div class="full row"><button class="pri" id="r-send">Gửi đăng ký</button></div><div class="full msg" id="r-msg" role="status"></div></form></section>
+<section id="lich-hoc" class="wrap" hidden><div class="head"><h2>Đăng ký nghỉ, đổi lịch</h2><p>Học viên hoặc phụ huynh đăng ký nghỉ học, hoặc chuyển một buổi sang ngày hoặc giờ khác trong cùng tuần, theo các khung giờ của lớp, trừ ngày nghỉ lễ. Các buổi còn lại giữ nguyên. Đăng ký nghỉ và đổi lịch đều không cần giáo viên phê duyệt.</p></div>
+ <p style="margin-bottom:20px"><a class="btn pri" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://script.google.com/macros/s/AKfycby5Kl9KDmyDIsqaBaSAMJsCdQiFKDgprXTuFQCP7nxvDDHEaQN3bnci56HoZ4cTn2Aj/exec">Mở trang đăng ký</a></p>
+ <p class="mute">Trang đăng ký mở trong tab mới. Nhập mã học viên và số điện thoại phụ huynh để xem lịch và đăng ký.</p>
+ <form class="reg" id="lh-form" style="display:none"><label><span>Mã học viên *</span><input id="lh-hv" required maxlength="20" placeholder="Ví dụ: HV_01" autocomplete="off"></label><label><span>Số điện thoại phụ huynh *</span><input id="lh-sdt" type="tel" required maxlength="20" autocomplete="tel"></label>
+ <div class="full row"><button class="pri" id="lh-xem">Xem lịch học</button></div></form>
+ <div class="msg" id="lh-msg" role="status" style="margin-top:16px;max-width:820px"></div><div id="lh-list" style="max-width:820px"></div></section>
+<section id="hoc-phi" class="wrap" hidden><div class="head"><h2>Số buổi học và học phí</h2><p>Số buổi tính theo lịch học trong tháng hiện tại, trừ ngày nghỉ lễ và buổi đã đăng ký nghỉ. Nhập mã phụ huynh để xem tổng số buổi học trong tháng và tổng tiền học phí của từng học sinh. Phụ huynh có nhiều con sẽ có thêm phần tổng cộng.</p></div>
+ <form class="reg" id="hp-form"><label><span>Tháng *</span><select id="hp-thang" required></select></label><label><span>Mã phụ huynh (Mã PH) *</span><input id="hp-ph" required maxlength="20" placeholder="Ví dụ: PH_01" autocomplete="off"></label>
+ <div class="full row"><button class="pri">Xem học phí</button></div></form>
+ <div id="hp-kq" role="status" style="margin-top:24px;max-width:820px"></div></section>
+<section id="quan-tri" class="wrap" hidden><div class="head"><h2>Quản trị</h2></div><div id="admin"></div></section>
+</main>
+<footer><div class="wrap"><span>Lớp học piano</span><a href="#quan-tri">Dành cho giáo viên</a></div></footer>
+<dialog id="dlg" aria-label="Chi tiết"></dialog>
+<script>
+/* Nội dung mẫu: giáo viên cần rà soát trước khi dùng thật. */
+const SEED = (() => {
+const L=['Cơ bản','Trung cấp','Nâng cao'];
+const stages=[
+['Làm quen phím đàn và khuông nhạc',0,'Gọi đúng tên phím đàn, đọc được nốt ở khóa Son và khóa Fa.'],
+['Nhịp, trường độ và dấu hóa',0,'Đếm đúng phách, hiểu số chỉ nhịp và các dấu thăng, giáng, bình.'],
+['Âm giai và quãng',1,'Dựng được âm giai trưởng, đọc hóa biểu và gọi tên quãng.'],
+['Hợp âm và giọng thứ',1,'Dựng hợp âm ba, dùng thể đảo và phân biệt các dạng âm giai thứ.'],
+['Hòa âm',2,'Hiểu hợp âm bảy, công năng và các vòng hòa âm thường gặp.'],
+['Phân tích tác phẩm',2,'Nhận ra chuyển giọng, cấu trúc tác phẩm và các điệu thức.']
+].map(([title,l,goal],i)=>({id:'s'+(i+1),order:i+1,title,level:L[l],goal}));
+const lessons=[
+[1,'Tên nốt trên phím đàn','Cao độ',1,'Bảy tên nốt và cách tìm nốt Đô nhờ nhóm phím đen.','Bảy nốt cơ bản lặp lại trên toàn bàn phím: Đô (C), Rê (D), Mi (E), Fa (F), Son (G), La (A), Si (B).\nPhím đen xếp thành nhóm 2 và nhóm 3. Nốt Đô nằm ngay bên trái nhóm 2 phím đen.\nLuyện tập:\n- Tìm tất cả nốt Đô trên đàn.\n- Đọc tên nốt đi lên rồi đi xuống từ Đô đến Đô.','treble:C4,D4,E4,F4,G4,A4,B4,C5'],
+[1,'Khuông nhạc và khóa Son','Ký hiệu',1,'Vị trí nốt trên dòng và khe của khóa Son.','Khuông nhạc có 5 dòng và 4 khe, đếm từ dưới lên.\nKhóa Son xác định nốt Son (G4) ở dòng thứ hai.\n- Các nốt trên dòng: Mi, Son, Si, Rê, Fa.\n- Các nốt trong khe: Fa, La, Đô, Mi.','treble:E4,G4,B4,D5,F5'],
+[1,'Khóa Fa và nốt Đô giữa','Ký hiệu',2,'Đọc nốt tay trái và nối hai khuông nhạc qua nốt Đô giữa.','Khóa Fa xác định nốt Fa (F3) ở dòng thứ tư, thường dùng cho tay trái.\n- Các nốt trên dòng: Son, Si, Rê, Fa, La.\n- Các nốt trong khe: La, Đô, Mi, Son.\nNốt Đô giữa (C4) nằm ở dòng kẻ phụ phía trên khóa Fa và phía dưới khóa Son.','bass:G2,B2,D3,F3,A3,C4'],
+[2,'Trường độ nốt và dấu lặng','Nhịp',1,'Quan hệ giữa nốt tròn, trắng, đen, móc đơn và móc kép.','Mỗi hình nốt dài gấp đôi hình nốt kế tiếp.\nKhi nốt đen bằng 1 phách:\n- Nốt tròn: 4 phách.\n- Nốt trắng: 2 phách.\n- Nốt móc đơn: nửa phách.\n- Nốt móc kép: một phần tư phách.\nMỗi hình nốt có dấu lặng cùng độ dài. Dấu chấm dôi kéo dài nốt thêm một nửa giá trị của nó.',''],
+[2,'Số chỉ nhịp 2/4, 3/4, 4/4','Nhịp',2,'Đọc số chỉ nhịp và nhấn đúng phách mạnh.','Số trên cho biết số phách trong một ô nhịp. Số dưới cho biết hình nốt tương ứng với một phách; số 4 là nốt đen.\n- 2/4: mạnh, nhẹ.\n- 3/4: mạnh, nhẹ, nhẹ.\n- 4/4: mạnh, nhẹ, mạnh vừa, nhẹ.\nLuyện tập: vỗ tay và đếm to mỗi loại nhịp trong 8 ô nhịp.',''],
+[2,'Dấu thăng, dấu giáng, dấu bình','Ký hiệu',2,'Cách dấu hóa thay đổi cao độ và phạm vi hiệu lực.','Dấu thăng (♯) nâng nốt lên nửa cung. Dấu giáng (♭) hạ nốt xuống nửa cung. Dấu bình (♮) hủy hiệu lực của dấu thăng hoặc giáng.\nDấu hóa bất thường có hiệu lực với nốt cùng vị trí cho đến hết ô nhịp.\nMột phím đen có thể có hai tên, ví dụ Đô thăng và Rê giáng.','treble:C4,C#4,D4,Eb4,E4'],
+[3,'Cung, nửa cung và âm giai trưởng','Âm giai',2,'Công thức dựng âm giai trưởng từ bất kỳ nốt nào.','Nửa cung là khoảng cách giữa hai phím liền kề. Một cung bằng hai nửa cung.\nCông thức âm giai trưởng: 1, 1, ½, 1, 1, 1, ½.\nVí dụ Son trưởng: Son, La, Si, Đô, Rê, Mi, Fa thăng, Son.','treble:G4,A4,B4,C5,D5,E5,F#5,G5'],
+[3,'Hóa biểu và vòng quãng năm','Âm giai',3,'Suy ra giọng từ số dấu thăng hoặc giáng.','Đi lên quãng 5 đúng từ Đô, mỗi giọng trưởng thêm một dấu thăng: Son (1), Rê (2), La (3), Mi (4).\nĐi xuống quãng 5 đúng từ Đô, mỗi giọng trưởng thêm một dấu giáng: Fa (1), Si giáng (2), Mi giáng (3), La giáng (4).\n- Thứ tự dấu thăng: Fa, Đô, Son, Rê, La, Mi, Si.\n- Thứ tự dấu giáng: Si, Mi, La, Rê, Son, Đô, Fa.',''],
+[3,'Quãng','Cao độ',3,'Gọi tên quãng theo số bậc và tính chất.','Số của quãng là số bậc tính cả hai nốt. Đô đến Son là quãng 5.\nTính chất phụ thuộc số nửa cung:\n- Quãng 3 thứ: 3 nửa cung. Quãng 3 trưởng: 4 nửa cung.\n- Quãng 4 đúng: 5 nửa cung. Quãng 5 đúng: 7 nửa cung.\n- Quãng 8 đúng: 12 nửa cung.','treble:C4+E4,C4+F4,C4+G4,C4+C5'],
+[4,'Hợp âm ba trưởng và thứ','Hợp âm',3,'Dựng hợp âm từ âm gốc, âm ba và âm năm.','Hợp âm ba gồm âm gốc, âm ba và âm năm.\n- Hợp âm trưởng: 4 rồi 3 nửa cung. Ví dụ Đô, Mi, Son.\n- Hợp âm thứ: 3 rồi 4 nửa cung. Ví dụ Đô, Mi giáng, Son.\nHai hợp âm chỉ khác nhau ở âm ba.','treble:C4+E4+G4,C4+Eb4+G4'],
+[4,'Thể đảo của hợp âm','Hợp âm',3,'Đổi nốt trầm nhất để chuyển hợp âm mượt hơn.','Thể đảo được xác định bởi nốt trầm nhất.\n- Thể gốc: Đô, Mi, Son.\n- Đảo một: Mi, Son, Đô.\n- Đảo hai: Son, Đô, Mi.\nLuyện tập: đánh Đô trưởng thể gốc rồi chuyển sang Fa trưởng đảo hai, giữ nguyên nốt Đô.','treble:C4+E4+G4,E4+G4+C5,G4+C5+E5'],
+[4,'Ba dạng âm giai thứ','Âm giai',4,'Phân biệt thứ tự nhiên, thứ hòa thanh và thứ giai điệu.','Mỗi giọng trưởng có một giọng thứ song song cùng hóa biểu, bắt đầu từ bậc VI. Đô trưởng song song với La thứ.\n- Thứ tự nhiên: dùng đúng hóa biểu.\n- Thứ hòa thanh: nâng bậc VII nửa cung.\n- Thứ giai điệu: nâng bậc VI và VII khi đi lên, trở về tự nhiên khi đi xuống.','treble:A4,B4,C5,D5,E5,F5,G#5,A5'],
+[5,'Hợp âm bảy','Hợp âm',4,'Thêm âm bảy và nhận ra bốn màu sắc thường gặp.','Hợp âm bảy thêm một quãng 3 lên trên hợp âm ba.\n- Bảy át (G7): Son, Si, Rê, Fa.\n- Bảy trưởng (Cmaj7): Đô, Mi, Son, Si.\n- Bảy thứ (Dm7): Rê, Fa, La, Đô.\n- Bảy giảm (Bdim7): Si, Rê, Fa, La giáng.','treble:G4+B4+D5+F5,C4+E4+G4+B4,D4+F4+A4+C5'],
+[5,'Công năng chủ, hạ át, át','Hòa âm',4,'Vai trò của các bậc I, IV, V trong một giọng.','Bậc I là chủ (T), tạo cảm giác ổn định. Bậc IV là hạ át (S), rời khỏi trạng thái ổn định. Bậc V là át (D), tạo sức hút trở về chủ.\nTrong Đô trưởng: I là Đô trưởng, IV là Fa trưởng, V là Son trưởng.\nLuyện tập: đánh I, IV, V, I ở ba giọng khác nhau.','treble:C4+E4+G4,C4+F4+A4,B3+D4+G4,C4+E4+G4'],
+[5,'Vòng ii–V–I và I–V–vi–IV','Hòa âm',4,'Hai vòng hòa âm phổ biến và cách chuyển giọng cho chúng.','Trong Đô trưởng:\n- ii–V–I: Dm, G, C. Phổ biến trong jazz.\n- I–V–vi–IV: C, G, Am, F. Phổ biến trong nhạc pop.\nViết vòng bằng số La Mã giúp chuyển sang giọng khác mà vẫn giữ đúng quan hệ giữa các hợp âm.','treble:D4+F4+A4,D4+G4+B4,C4+E4+G4'],
+[6,'Chuyển giọng','Hòa âm',5,'Dùng hợp âm chung để chuyển sang giọng gần.','Giọng gần là các giọng có hóa biểu chênh nhau không quá một dấu.\nCách thường gặp là dùng một hợp âm có trong cả hai giọng, sau đó đi vào hợp âm át của giọng mới.\nTừ Đô trưởng sang Son trưởng: C, Am, D7, G. Fa thăng trong D7 báo hiệu giọng mới.','treble:C4+E4+G4,C4+E4+A4,C4+D4+F#4+A4,B3+D4+G4'],
+[6,'Hình thức hai đoạn, ba đoạn và sonata','Phân tích',5,'Nhận ra cách tác phẩm được tổ chức.','- Hai đoạn: A B.\n- Ba đoạn: A B A, phần đầu trở lại sau phần tương phản.\n- Sonata: trình bày, phát triển, tái hiện.\nỞ phần trình bày của hình thức sonata cổ điển viết ở giọng trưởng, chủ đề hai thường ở giọng át. Ở phần tái hiện, chủ đề hai trở về giọng chủ.',''],
+[6,'Các điệu thức','Âm giai',5,'Bảy điệu thức dựng từ các phím trắng.','Chơi các phím trắng từ mỗi nốt để có một điệu thức:\n- Đô: Ionian. Rê: Dorian. Mi: Phrygian.\n- Fa: Lydian. Son: Mixolydian.\n- La: Aeolian. Si: Locrian.\nDorian giống thứ tự nhiên nhưng bậc VI cao hơn nửa cung.','treble:D4,E4,F4,G4,A4,B4,C5,D5'],
+/* Bài thêm hàng tuần: luôn thêm vào cuối để giữ nguyên id bài cũ; số cuối là thứ tự trong giai đoạn. */
+[2,'Dấu nối, dấu luyến và nốt chấm dôi','Ký hiệu',2,'Phân biệt hai loại dấu hình vòng cung và tính đúng độ dài nốt có chấm.','Dấu nối và dấu luyến đều là đường cong, nhưng có ý nghĩa khác nhau.\n- Dấu nối: nối hai nốt liền nhau có cùng cao độ. Chỉ đánh nốt đầu và giữ phím hết tổng độ dài của cả hai nốt.\n- Dấu luyến: nối các nốt khác cao độ. Đánh từng nốt nhưng liền tiếng, không để hở giữa các nốt.\nDấu chấm đặt sau nốt làm nốt dài thêm một nửa giá trị của nó. Khi nốt đen bằng 1 phách:\n- Nốt trắng chấm dôi: 3 phách.\n- Nốt đen chấm dôi: 1 phách rưỡi.\n- Nốt móc đơn chấm dôi: ba phần tư phách.\nMột nốt đen chấm dôi thường đi cùng một nốt móc đơn để đủ 2 phách.\nLuyện tập:\n- Đếm “1 và 2 và”, vỗ tay ở “1” và ở chữ “và” sau số 2 để cảm nhận nhịp đen chấm dôi, móc đơn.\n- Đánh Đô, Rê, Mi, Fa, Son liền tiếng: chỉ nhả phím cũ khi phím mới đã xuống.','',4],
+[4,'Hợp âm ba giảm và ba tăng','Hợp âm',3,'Hoàn thiện bốn loại hợp âm ba và nhận ra chúng trong giọng.','Hợp âm ba được dựng từ hai quãng 3 chồng lên nhau. Có bốn cách kết hợp, tính bằng nửa cung từ dưới lên:\n- Trưởng: 4 rồi 3. Ví dụ Đô, Mi, Son.\n- Thứ: 3 rồi 4. Ví dụ La, Đô, Mi.\n- Giảm: 3 rồi 3. Ví dụ Si, Rê, Fa.\n- Tăng: 4 rồi 4. Ví dụ Đô, Mi, Son thăng.\nHợp âm trưởng và thứ có quãng 5 đúng (7 nửa cung). Hợp âm giảm có quãng 5 giảm (6 nửa cung), hợp âm tăng có quãng 5 tăng (8 nửa cung), nên cả hai nghe căng và thường cần giải quyết sang hợp âm ổn định.\nTrong giọng trưởng, hợp âm giảm nằm ở bậc VII. Ở Đô trưởng đó là Si, Rê, Fa. Hợp âm tăng có ở bậc III của âm giai thứ hòa thanh. Ở La thứ đó là Đô, Mi, Son thăng.\nLuyện tập:\n- Từ nốt Đô, đánh lần lượt trưởng, thứ, giảm, tăng và nghe sự khác nhau.\n- Đánh Si, Rê, Fa rồi giải quyết về Đô, Mi, Son.','treble:C4+E4+G4,A3+C4+E4,B3+D4+F4,C4+E4+G#4',4]
+].map(([s,title,topic,difficulty,summary,content,staff,order],i)=>({id:'l'+(i+1),stage:'s'+s,order:order||i%3+1,level:stages[s-1].level,title,topic,difficulty,summary,content,staff,link:''}));
+const C='Cổ điển',H='Hiện đại';
+const sheets=[
+['Ode to Joy (bản giản lược)','Ludwig van Beethoven',C,1,'Đô trưởng'],['Minuet in G, BWV Anh. 114','Christian Petzold',C,2,'Son trưởng'],['The Happy Farmer, Op. 68 No. 10','Robert Schumann',C,2,'Fa trưởng'],['Für Elise, WoO 59','Ludwig van Beethoven',C,3,'La thứ'],['Prelude in C, BWV 846','Johann Sebastian Bach',C,3,'Đô trưởng'],['Sonata K. 545, chương I','Wolfgang Amadeus Mozart',C,3,'Đô trưởng'],['Sonata “Ánh trăng” Op. 27 No. 2, chương I','Ludwig van Beethoven',C,3,'Đô thăng thứ'],['Nocturne Op. 9 No. 2','Frédéric Chopin',C,4,'Mi giáng trưởng'],['Clair de lune','Claude Debussy',C,4,'Rê giáng trưởng'],['Fantaisie-Impromptu, Op. 66','Frédéric Chopin',C,5,'Đô thăng thứ'],
+['Let It Be','The Beatles',H,2,'Đô trưởng'],['Perfect','Ed Sheeran',H,2,'La giáng trưởng'],['Ballade pour Adeline','Paul de Senneville',H,3,'Đô trưởng'],['River Flows in You','Yiruma',H,3,'La trưởng'],['Comptine d’un autre été','Yann Tiersen',H,3,'Mi thứ'],['Someone Like You','Adele',H,3,'La trưởng'],['Nuvole Bianche','Ludovico Einaudi',H,4,'Fa thứ'],['Merry-Go-Round of Life','Joe Hisaishi',H,4,'Son thứ']
+].map(([title,composer,group,difficulty,key],i)=>({id:'p'+(i+1),title,composer,group,difficulty,key,note:'',link:''}));
+const questions=[
+[0,'Nốt trên khuông nhạc là nốt gì?','treble:G4','Mi','Son','Si','Đô',2],
+[0,'Nốt trên khuông nhạc khóa Fa là nốt gì?','bass:C3','Đô','La','Mi','Fa',1],
+[0,'Trong nhịp 4/4, một nốt đen kéo dài bao nhiêu phách?','','Nửa phách','2 phách','1 phách','4 phách',3],
+[0,'Số chỉ nhịp 3/4 có nghĩa là gì?','','Mỗi ô nhịp có 4 phách, mỗi phách là một nốt trắng','Mỗi ô nhịp có 3 phách, mỗi phách là một nốt đen','Bản nhạc có 3 ô nhịp','Mỗi ô nhịp có 3 phách, mỗi phách là một nốt móc đơn',2],
+[0,'Dấu thăng (♯) đặt trước một nốt có tác dụng gì?','','Hạ nốt xuống nửa cung','Nâng nốt lên một cung','Kéo dài nốt gấp đôi','Nâng nốt lên nửa cung',4],
+[1,'Công thức cung và nửa cung của âm giai trưởng là gì?','','1, 1, ½, 1, 1, 1, ½','1, ½, 1, 1, ½, 1, 1','1, 1, 1, ½, 1, 1, ½','½, 1, 1, 1, ½, 1, 1',1],
+[1,'Giọng trưởng nào có hóa biểu một dấu thăng?','','Fa trưởng','Rê trưởng','Son trưởng','La trưởng',3],
+[1,'Hợp âm trên khuông nhạc là hợp âm gì?','treble:C4+Eb4+G4','Đô trưởng','Đô thứ','Mi giáng trưởng','Son thứ',2],
+[1,'Quãng từ Đô lên Son gần nhất là quãng gì?','','Quãng 4 đúng','Quãng 6 trưởng','Quãng 3 trưởng','Quãng 5 đúng',4],
+[1,'Đảo một của hợp âm Đô trưởng gồm các nốt nào, tính từ dưới lên?','','Mi, Son, Đô','Son, Đô, Mi','Đô, Mi, Son','Đô, Son, Mi',1],
+[2,'Hợp âm G7 gồm các nốt nào?','','Son, Si, Rê, Fa thăng','Son, Si giáng, Rê, Fa','Son, Si, Rê, Fa','Son, Đô, Rê, Fa',3],
+[2,'Vòng ii–V–I trong giọng Đô trưởng là gì?','','F, G, C','Dm, G, C','Am, G, C','Dm, F, C',2],
+[2,'Giọng thứ song song của Mi giáng trưởng là giọng nào?','','Mi giáng thứ','Son thứ','Fa thứ','Đô thứ',4],
+[2,'Chơi các phím trắng từ Rê đến Rê sẽ được điệu thức nào?','','Dorian','Phrygian','Mixolydian','Aeolian',1],
+[2,'Khi chuyển từ Đô trưởng sang Son trưởng, nốt nào của giọng mới không có trong giọng cũ?','','Si giáng','Đô thăng','Fa thăng','Son thăng',3]
+].map(([l,text,staff,a,b,c,d,correct],i)=>({id:'q'+(i+1),level:L[l],text,staff,a,b,c,d,correct}));
+return {lessons,sheets,stages,questions};
+})();
+</script>
+<script>
+{
+/* Dán URL Web App của Apps Script (kết thúc bằng /exec) vào đây. Để trống: website chạy ở chế độ xem thử, không gửi mail. */
+const API_URL = '';
+
+const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LV=['Cơ bản','Trung cấp','Nâng cao'], GR=['Cổ điển','Hiện đại'], D=[1,2,3,4,5];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const live=!!(self.google?.script?.run||API_URL);
+const PRIV=['regs','students','progress'];
+const clone=o=>JSON.parse(JSON.stringify(o));
+let db={lessons:[],sheets:[],stages:[],questions:[]}, token='', done=store.get('piano-done',{}), quiz={at:-1,ans:{}}, group='';
+
+/* ---------- Kết nối dữ liệu: Apps Script hoặc bản xem thử ---------- */
+/* Học viên mẫu, chỉ dùng trong bản xem thử; không nạp vào website thật. */
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return day(d)};
+const day=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const DEMO=()=>{const students=[['h1','Học viên mẫu A','s1',7,1,6],['h2','Học viên mẫu B','s3',4,2,3],['h3','Học viên mẫu C','s1',2,1,41]].map(([id,name,start])=>({id,name,guardian:'',email:'',start,status:'Đang học',note:'',reg:''}));
+  const mk=(st,from,n,doing,last,gap)=>SEED.lessons.slice(from,from+n+doing).map((l,i)=>({id:st+'_'+l.id,student:st,lesson:l.id,status:i<n?'Đã đạt':'Đang học',date:ago(i<n?last+(n-1-i)*gap:1)}));
+  return{students,progress:[...mk('h1',0,7,1,6,8),...mk('h2',6,4,2,3,10),...mk('h3',0,2,1,41,9)]}};
+const demoDb=()=>({regs:[],...DEMO(),...clone(SEED),...store.get('piano-demo',{})});
+async function api(action,data={}){
+  let r;
+  if(self.google?.script?.run) r=JSON.parse(await new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no).api(JSON.stringify({action,token,...data}))));
+  else if(API_URL) r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({action,token,...data})})).json();
+  else{
+    const d=demoDb(),{kind,item,id}=data; r={ok:true};
+    if(action==='load') r=d;
+    if(action==='regs') for(const k of PRIV) r[k]=d[k];
+    if(action==='login') r.token='demo';
+    if(action==='register') d.regs.push({...item,id:'r'+Date.now(),status:'Mới',created:new Date().toISOString()});
+    if(action==='save'){item.id=item.id||'x'+Date.now();const i=d[kind].findIndex(x=>x.id===item.id);i<0?d[kind].push(item):d[kind][i]=item;r.item=item}
+    if(action==='remove'){d[kind]=d[kind].filter(x=>x.id!==id);if(kind==='students')d.progress=d.progress.filter(x=>x.student!==id)}
+    if(!['load','regs','login'].includes(action)){const o=store.get('piano-demo',{}),k=action==='register'?'regs':kind;o[k]=d[k];if(k==='students')o.progress=d.progress;store.set('piano-demo',o)}
+  }
+  if(r.error) throw Error(r.error);
+  return r;
+}
+
+/* ---------- Âm thanh, khuông nhạc ---------- */
+const VN={C:'Đô',D:'Rê',E:'Mi',F:'Fa',G:'Son',A:'La',B:'Si'}, SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const parse=n=>{const m=/^([A-G])(#|b)?(\d)$/.exec(n.trim());return m&&{l:m[1],a:m[2]||'',o:+m[3],midi:12*(+m[3]+1)+SEMI[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0),step:'CDEFGAB'.indexOf(m[1])+7*m[3]}};
+let ac;
+function tone(midi,t=0){try{ac=ac||new(self.AudioContext||webkitAudioContext)();ac.resume();const s=ac.currentTime+t,f=440*2**((midi-69)/12);
+  [[1,.22],[2,.08],[3,.03]].forEach(([h,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=h===1?'triangle':'sine';o.frequency.value=f*h;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+1.4);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+1.5)})}catch{}}
+/* Cú pháp: "treble:C4,E4" là các nốt nối tiếp, "treble:C4+E4+G4" là một hợp âm */
+const groupsOf=s=>{const[c,r='']=String(s||'').split(':');return{bass:c.trim()==='bass',cols:r.split(',').map(g=>g.split('+').map(parse).filter(Boolean)).filter(g=>g.length)}};
+function staff(s){const{bass,cols}=groupsOf(s),base=bass?18:30,y=n=>90-(n.step-base)*6,W=Math.max(300,110+cols.length*46);let h='';
+  for(let i=0;i<5;i++)h+=`<path d="M8 ${90-i*12}H${W-8}" stroke="currentColor"/>`;
+  h+=`<text x="14" y="${bass?79:87}" font-size="${bass?44:50}" font-family="Noto Music,Bravura,serif" fill="currentColor">${bass?'\u{1D122}':'\u{1D11E}'}</text>`;
+  cols.forEach((g,i)=>{const x=cols.length===1?W/2+20:100+i*46;
+    const steps=g.map(n=>n.step-base),lo=Math.min(...steps),hi=Math.max(...steps),up=(lo+hi)/2<4;
+    for(let k=-2;k>=lo;k-=2)h+=`<path d="M${x-14} ${90-k*6}h28" stroke="currentColor"/>`;
+    for(let k=10;k<=hi;k+=2)h+=`<path d="M${x-14} ${90-k*6}h28" stroke="currentColor"/>`;
+    g.forEach(n=>{h+=`<ellipse cx="${x}" cy="${y(n)}" rx="8" ry="5.6" transform="rotate(-20 ${x} ${y(n)})" fill="currentColor"/>`;if(n.a)h+=`<text x="${x-25}" y="${y(n)+7}" font-size="22" fill="currentColor">${n.a==='#'?'♯':'♭'}</text>`});
+    const top=90-hi*6,bot=90-lo*6;h+=up?`<path d="M${x+7.4} ${bot-2}V${top-38}" stroke="currentColor" stroke-width="1.6"/>`:`<path d="M${x-7.4} ${top+2}V${bot+38}" stroke="currentColor" stroke-width="1.6"/>`});
+  return `<svg class="staff" style="margin:auto" viewBox="0 0 ${W} 140" role="img" aria-label="Khuông nhạc khóa ${bass?'Fa':'Son'}">${h}</svg>`}
+const play=s=>groupsOf(s).cols.forEach((g,i)=>g.forEach(n=>tone(n.midi,i*.45)));
+$('live').innerHTML=staff('treble:C4+E4+G4');
+{const W=[];for(const o of[4,5])for(const l of'CDEFGAB')W.push(l+o);
+ $('kb').innerHTML=W.map(n=>`<button class="w" data-n="${n}" aria-label="${VN[n[0]]}, quãng tám ${n[1]}">${VN[n[0]]}</button>`).join('')+W.map((n,i)=>'EB'.includes(n[0])?'':`<button class="b" style="left:${(i+1)/W.length*100}%" data-n="${n[0]}#${n[1]}" aria-label="${VN[n[0]]} thăng, quãng tám ${n[1]}"></button>`).join('');
+ $('kb').onclick=e=>{const k=e.target.closest('button');if(!k)return;const n=parse(k.dataset.n);tone(n.midi);$('kb').querySelector('.on')?.classList.remove('on');k.classList.add('on');$('live').innerHTML=staff('treble:'+k.dataset.n);$('liveName').textContent=VN[n.l]+(n.a?' thăng':'')+' ('+n.l+(n.a?'♯':'')+n.o+')'}}
+
+/* ---------- Hiển thị nội dung ---------- */
+const diff=n=>`<span class="diff" title="Độ khó ${+n}/5">${D.map(i=>`<i class="${i<=n?'f':''}"></i>`).join('')}<span>${+n}/5</span></span>`;
+const opts=(a,all)=>(all?`<option value="">${all}</option>`:'')+a.map(x=>{const[v,t]=Array.isArray(x)?x:[x,x];return`<option value="${esc(v)}">${esc(t)}</option>`}).join('');
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+const by=k=>(a,b)=>a[k]-b[k];
+const link=u=>/^https:\/\//.test(u||'')?u:'';
+const none=t=>`<p style="padding:24px 0" class="mute">${t}</p>`;
+$('ll').innerHTML=opts(LV,'Tất cả');for(const i of['ld','sd'])$(i).innerHTML=opts(D.map(d=>[d,d+'/5']),'Tất cả');
+
+function lessons(){const q=norm($('lq').value),r=db.lessons.filter(x=>(!$('ll').value||x.level===$('ll').value)&&(!$('lt').value||x.topic===$('lt').value)&&(!$('ld').value||+x.difficulty===+$('ld').value)&&norm([x.title,x.summary,x.content,x.topic].join(' ')).includes(q)).sort(stageOrder);
+  $('ln').textContent=r.length+' / '+db.lessons.length+' bài giảng';
+  $('lessons').innerHTML=r.map(x=>`<div class="item"><div><h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p></div><span class="lv">${esc(x.level)}<br><span class="mute">${esc(x.topic)}</span></span>${diff(x.difficulty)}<button data-lesson="${esc(x.id)}">Xem bài</button></div>`).join('')||none(db.lessons.length?'Không có bài giảng phù hợp bộ lọc.':'Chưa có bài giảng.')}
+const stageOrder=(a,b)=>{const o=x=>+(db.stages.find(s=>s.id===x.stage)?.order??99);return o(a)-o(b)||a.order-b.order};
+function sheets(){const q=norm($('sq').value),s=$('ss').value,r=db.sheets.filter(x=>(!group||x.group===group)&&(!$('sd').value||+x.difficulty===+$('sd').value)&&norm(x.title+' '+x.composer).includes(q)).sort((a,b)=>s==='d'?a.difficulty-b.difficulty:s==='t'?a.title.localeCompare(b.title,'vi'):a.composer.localeCompare(b.composer,'vi'));
+  $('groups').innerHTML=[['','Tất cả'],...GR.map(g=>[g,g])].map(([v,t])=>`<button data-group="${v}" aria-pressed="${v===group}" class="${v===group?'pri':''}">${t} (${db.sheets.filter(x=>!v||x.group===v).length})</button>`).join('');
+  $('sn').textContent=r.length+' / '+db.sheets.length+' bản nhạc';
+  $('sheets').innerHTML=r.map(x=>`<div class="item"><div><h3>${esc(x.title)}</h3><p>${esc(x.composer)}${x.key?' · '+esc(x.key):''}${x.note?'<br>'+esc(x.note):''}</p></div><span class="lv">${esc(x.group)}</span>${diff(x.difficulty)}${link(x.link)?`<a class="btn pri" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(x.link)}">Mở sheet</a>`:'<span class="mute">Chưa có file</span>'}</div>`).join('')||none(db.sheets.length?'Không có bản nhạc phù hợp bộ lọc.':'Chưa có sheet nhạc.')}
+function result(){const q=db.questions,s=LV.map(l=>{const a=q.filter(x=>x.level===l);return{l,n:a.length,ok:a.filter(x=>+quiz.ans[x.id]===+x.correct).length}});
+  /* Đạt một mức khi đúng từ 80% số câu của mức đó; xếp vào mức đầu tiên chưa đạt. */
+  const i=s.findIndex(x=>x.n&&x.ok/x.n<.8);return{s,level:LV[i<0?2:i],all:i<0}}
+function stages(){const st=[...db.stages].sort(by('order')),n=db.lessons.filter(l=>done[l.id]).length,t=db.lessons.length,here=quiz.end&&st.find(s=>s.level===result().level);
+  $('prog').innerHTML=t?`<b>Đã học ${n}/${t} bài</b><div class="bar"><i style="width:${n/t*100}%"></i></div>`:'';
+  $('stages').innerHTML=st.map(s=>{const a=db.lessons.filter(l=>l.stage===s.id).sort(by('order'));
+    return`<div class="stage ${s===here?'here':''}"><div><p class="mute">Giai đoạn ${esc(s.order)} · ${esc(s.level)}</p><h3>${esc(s.title)}</h3><p>${esc(s.goal)}</p>${s===here?'<p><b>Điểm bắt đầu theo kết quả test của bạn</b></p>':''}<p class="mute">${a.filter(l=>done[l.id]).length}/${a.length} bài đã học</p></div><ul>${a.map(l=>`<li><input type="checkbox" data-done="${esc(l.id)}" ${done[l.id]?'checked':''} aria-label="Đã học: ${esc(l.title)}"><button data-lesson="${esc(l.id)}">${esc(l.title)}</button>${diff(l.difficulty)}</li>`).join('')||'<li class="mute">Chưa có bài giảng.</li>'}</ul></div>`}).join('')||none('Chưa có lộ trình.')}
+function stats(){const L=D.map(d=>db.lessons.filter(x=>+x.difficulty===d).length),S=GR.map(g=>D.map(d=>db.sheets.filter(x=>x.group===g&&+x.difficulty===d).length)),m=Math.max(1,...L),k=Math.max(1,...S.flat());
+  const b=(v,max,c,t)=>`<div title="${t}: ${v}"><i class="${c}" style="width:${v/max*86}%"></i>${v}</div>`;
+  $('charts').innerHTML=`<div class="ch"><h3>Bài giảng (${db.lessons.length})</h3><div class="leg mute">Số bài ở mỗi mức</div>${D.map((d,i)=>`<button class="cr" data-sl="${d}"><span>Độ khó ${d}</span><div>${b(L[i],m,'','Bài giảng')}</div></button>`).join('')}</div><div class="ch"><h3>Sheet nhạc (${db.sheets.length})</h3><div class="leg"><span><i></i>Cổ điển</span><span><i class="m"></i>Hiện đại</span></div>${D.map((d,i)=>`<button class="cr" data-ss="${d}"><span>Độ khó ${d}</span><div>${b(S[0][i],k,'',GR[0])}${b(S[1][i],k,'m',GR[1])}</div></button>`).join('')}</div>`;
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  $('stab').innerHTML=`<table><tr><th>Độ khó</th><th class="n">Bài giảng</th><th class="n">Cổ điển</th><th class="n">Hiện đại</th></tr>${D.map((d,i)=>`<tr><td>${d}/5</td><td class="n">${L[i]}</td><td class="n">${S[0][i]}</td><td class="n">${S[1][i]}</td></tr>`).join('')}<tr><th>Tổng</th>${[L,...S].map(a=>`<th class="n">${sum(a)}</th>`).join('')}</tr></table>`}
+function doors(){$('doors').innerHTML=[['bai-giang',db.lessons.length,'Bài giảng nhạc lý','Tìm theo trình độ, chủ đề, độ khó'],['lo-trinh',db.stages.length,'Giai đoạn học','Theo dõi bài đã học'],['sheet-nhac',db.sheets.length,'Sheet nhạc','Cổ điển và hiện đại'],['kiem-tra',db.questions.length,'Câu hỏi test','Xếp trình độ ban đầu']].map(([h,n,t,p])=>`<a href="#${h}"><b>${n}</b><strong>${t}</strong><span class="mute">${p}</span></a>`).join('')}
+
+/* ---------- Bài test ---------- */
+function drawQuiz(){const Q=[...db.questions].sort((a,b)=>LV.indexOf(a.level)-LV.indexOf(b.level)),q=Q[quiz.at];
+  if(!Q.length)return $('quiz').innerHTML=none('Chưa có câu hỏi.');
+  if(quiz.end){const r=result();$('quiz').innerHTML=`<div class="res"><div><p class="mute">Trình độ gợi ý</p><b class="big">${r.level}</b><p>${r.all?'Bạn đạt cả ba mức. Giáo viên sẽ kiểm tra thêm phần thực hành.':'Đây là mức đầu tiên bạn chưa đạt 80% câu đúng, nên bắt đầu học từ đây.'}</p></div><div>${r.s.filter(x=>x.n).map(x=>`<div>${x.l}: ${x.ok}/${x.n} câu đúng<div class="bar"><i style="width:${x.ok/x.n*100}%"></i></div></div>`).join('')}</div></div><div class="row"><button class="pri" data-use>Đăng ký với trình độ này</button><a href="#lo-trinh">Xem điểm bắt đầu trong lộ trình</a><button data-start>Làm lại</button></div><details><summary>Xem đáp án</summary>${Q.map(x=>`<p style="margin-bottom:12px"><b>${esc(x.text)}</b><br>Bạn chọn: ${esc(x['abcd'[quiz.ans[x.id]-1]]||'Không biết')}<br>Đáp án: ${esc(x['abcd'[x.correct-1]])}</p>`).join('')}</details>`;return}
+  if(!q){$('quiz').innerHTML=`<p>${Q.length} câu hỏi nhạc lý, xếp từ cơ bản đến nâng cao. Câu nào chưa học, chọn “Không biết” để kết quả sát hơn.</p><p style="margin-top:20px"><button class="pri" data-start>Bắt đầu</button></p>`;return}
+  const v=quiz.ans[q.id];
+  $('quiz').innerHTML=`<p class="mute">Câu ${quiz.at+1}/${Q.length} · ${esc(q.level)}</p><div class="bar" style="margin-bottom:20px"><i style="width:${quiz.at/Q.length*100}%"></i></div><fieldset class="q"><legend>${esc(q.text)}</legend>${q.staff?`<div class="sheetbg">${staff(q.staff)}</div><button data-play="${esc(q.staff)}" style="margin-bottom:12px">Nghe</button>`:''}${[...'abcd'].map((k,i)=>q[k]?`<label class="opt"><input type="radio" name="ans" id="ans${i+1}" value="${i+1}" ${v===i+1?'checked':''}>${esc(q[k])}</label>`:'').join('')}<label class="opt"><input type="radio" name="ans" id="ans0" value="0" ${v===0?'checked':''}>Không biết</label></fieldset><div class="row"><button data-prev ${quiz.at?'':'disabled'}>Câu trước</button><button class="pri" data-next ${v==null?'disabled':''}>${quiz.at===Q.length-1?'Xem kết quả':'Câu tiếp'}</button></div>`}
+$('quiz').onchange=e=>{const Q=[...db.questions].sort((a,b)=>LV.indexOf(a.level)-LV.indexOf(b.level));quiz.ans[Q[quiz.at].id]=+e.target.value;$('quiz').querySelector('[data-next]').disabled=false};
+
+/* ---------- Hộp thoại ---------- */
+const dlg=$('dlg');
+/* iOS dưới 15.4 chưa có <dialog> */
+if(!dlg.showModal){dlg.className='old';dlg.showModal=()=>{dlg.setAttribute('open','');dlg.open=true};dlg.close=()=>{dlg.removeAttribute('open');dlg.open=false}}
+const open=(t,h)=>{dlg.innerHTML=`<div class="top"><h3 style="font-size:28px">${esc(t)}</h3><button data-close>Đóng</button></div>${h}`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
+function showLesson(id){const l=db.lessons.find(x=>x.id===id);if(!l)return;const all=[...db.lessons].sort(stageOrder),nx=all[all.indexOf(l)+1];
+  const body=String(l.content||'').split('\n').filter(x=>x.trim()).map(x=>x.startsWith('- ')?`<li>${esc(x.slice(2))}</li>`:`<p>${esc(x)}</p>`).join('').replace(/(<li>.*?<\/li>)+/g,'<ul>$&</ul>');
+  open(l.title,`<p class="mute">${esc(l.level)} · ${esc(l.topic)}</p>${diff(l.difficulty)}${l.staff?`<div class="sheetbg">${staff(l.staff)}</div><button data-play="${esc(l.staff)}" style="margin-bottom:14px">Nghe ví dụ</button>`:'<br><br>'}${body}${link(l.link)?`<p><a target="_blank" rel="noopener" href="${esc(l.link)}">Mở tài liệu hoặc video</a></p>`:''}<div class="row"><label class="row"><input type="checkbox" data-done="${esc(id)}" ${done[id]?'checked':''}> Đã học bài này</label>${nx?`<button data-lesson="${esc(nx.id)}">Bài tiếp: ${esc(nx.title)}</button>`:''}</div>`)}
+
+/* ---------- Đăng ký ---------- */
+$('reg').onsubmit=async e=>{e.preventDefault();const f=e.target,b=$('r-send'),m=$('r-msg'),item=Object.fromEntries(new FormData(f));b.disabled=true;m.textContent='Đang gửi…';
+  try{const r=await api('register',{item});
+    m.textContent=!live?`Bản xem thử: đã lưu vào mục Quản trị, chưa gửi mail.\n\nNội dung mail giáo viên sẽ nhận:\n${KINDS.regs.f.filter(x=>item[x[0]]).map(x=>x[1]+': '+item[x[0]]).join('\n')}`:r.mailed?'Đã gửi đăng ký. Giáo viên sẽ liên hệ với bạn qua email hoặc điện thoại.':'Đăng ký đã được lưu, nhưng hệ thống chưa gửi được mail thông báo.';f.reset();if(token)priv().then(admin).catch(()=>{})}
+  catch(x){m.textContent='Chưa gửi được: '+x.message+'\nThông tin bạn nhập vẫn còn, hãy thử lại.'}
+  b.disabled=false};
+
+/* ---------- Đăng ký nghỉ, đổi lịch ---------- */
+/* Dán URL Web App của Apps Script "Đăng ký lịch học" (kết thúc bằng /exec) vào đây để hiện form ngay trên website. Để trống: chỉ hiện nút mở trang đăng ký, vì bản trên claude.ai không gọi được Apps Script. */
+const LICH_URL = '';
+{const NGHI='Nghỉ học',DOI='Đổi lịch',THU=['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'];let ai=null,lich=null,mo='';
+const cong=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10),thu=d=>(new Date(d+'T00:00:00Z').getUTCDay()+6)%7,ten=d=>THU[thu(d)]+', '+d.split('-').reverse().join('/'),t2=d=>cong(d,-thu(d));
+if(LICH_URL)$('lh-form').style.display='';
+async function goi(q){const r=await(await fetch(LICH_URL,{method:'POST',body:JSON.stringify({...ai,...q})})).json();if(r.error)throw Error(r.error);return r}
+function ve(){if(!lich)return $('lh-list').innerHTML='';const W={};for(const b of lich.buoi)(W[t2(b.ngay)]??=[]).push(b);
+  $('lh-list').innerHTML=`<h3 style="margin-top:28px;font-size:28px">${esc(lich.ten)}</h3>`+(Object.keys(W).sort().map(w=>`<div class="wk"><b>Tuần ${esc(w.split('-').reverse().slice(0,2).join('/'))} đến ${esc(cong(w,6).split('-').reverse().join('/'))}</b>${W[w].map(b=>{const i=esc(b.ngay);
+    return`<div class="ls"><div><b class="${b.nghi?'off':''}">${esc(ten(b.ngay))}, ${esc(b.gio)}</b>${b.goc?`<p>Đã chuyển từ ${esc(ten(b.goc))}, ${esc(b.gocGio)}</p>`:''}${b.nghi?'<p>Đã đăng ký nghỉ</p>':b.mo?'':'<p>Buổi học đã bắt đầu</p>'}</div>${b.mo?`<div class="row"><button data-lh="n${i}" aria-expanded="${mo==='n'+b.ngay}">Nghỉ học</button>${b.doiSang.length?`<button data-lh="d${i}" aria-expanded="${mo==='d'+b.ngay}">Đổi lịch</button>`:''}</div>`:''}${mo==='n'+b.ngay?`<div class="full row"><span>Đăng ký nghỉ buổi này?</span><button class="pri" data-gui="${NGHI}" data-ngay="${i}">Xác nhận nghỉ</button><button data-lh="">Không</button></div>`:mo==='d'+b.ngay?`<div class="full row" style="align-items:flex-end"><label><span>Chuyển sang</span><select id="lh-moi">${opts(b.doiSang.map(d=>[d.ngay+' '+d.gio,ten(d.ngay)+', '+d.gio]))}</select></label><button class="pri" data-gui="${DOI}" data-ngay="${i}">Xác nhận đổi</button><button data-lh="">Không</button></div>`:''}</div>`}).join('')}</div>`).join('')||none('Chưa có buổi học nào trong thời khóa biểu.'))}
+async function chay(q,cho,xong){const m=$('lh-msg');$('lich-hoc').querySelectorAll('button').forEach(b=>b.disabled=true);m.textContent=cho;
+  try{lich=await goi(q);mo='';m.textContent=xong}catch(x){m.textContent=(x instanceof TypeError||x instanceof SyntaxError)?'Không kết nối được. Hãy bấm Xem lịch học để kiểm tra lại trước khi đăng ký lần nữa.':x.message;if(q.action==='xem')lich=null}
+  $('lh-xem').disabled=false;ve()}
+$('lh-form').onsubmit=e=>{e.preventDefault();ai={hv:$('lh-hv').value.trim(),sdt:$('lh-sdt').value.trim()};lich=null;ve();chay({action:'xem'},'Đang tải lịch…','')};
+$('lh-list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if('lh'in d){const cu=mo;mo=mo===d.lh?'':d.lh;ve();$('lh-list').querySelector(mo?'[data-gui]':`[data-lh="${cu}"]`)?.focus();return}
+  const v=$('lh-moi')?.value||'',moi=v.slice(0,10),gio=v.slice(11),q={action:'dangky',loai:d.gui,ngay:d.ngay};if(d.gui===DOI){q.ngayMoi=moi;q.gioMoi=gio}
+  chay(q,'Đang gửi đăng ký…',(d.gui===DOI?`Đã đăng ký chuyển buổi ${ten(d.ngay)} sang ${ten(moi)}, ${gio}.`:`Đã đăng ký nghỉ buổi ${ten(d.ngay)}.`)).then(()=>$('lh-msg').scrollIntoView({block:'nearest'}))}}
+
+/* ---------- Số buổi học và học phí ---------- */
+/* Repo này công khai: KHÔNG ghi tên học sinh, lịch học hay học phí vào đây. Khi hv để trống, mục Học phí được ẩn.
+   hv: [Mã HV, Họ tên, Trình độ, Mã PH, Trạng thái]; lich: {Mã HV: [các Thứ]}; dk: [Mã HV, Ngày xin nghỉ, Loại đăng ký, Ngày học mới];
+   gia: {Trình độ: VND/buổi}; le: [ngày nghỉ lễ]. */
+{const HP={gia:{},hv:[],lich:{},dk:[],le:[]};
+if(!HP.hv.length){document.querySelector('nav a[href="#hoc-phi"]').hidden=true;$('hp-form').style.display='none';$('hoc-phi').querySelector('.head p').textContent='Mục này chưa mở.'}
+/* Số buổi = số ngày học theo thời khóa biểu trong tháng, trừ buổi rơi vào ngày nghỉ lễ và buổi có đăng ký "Nghỉ học".
+   Xin nghỉ vào ngày lễ không trừ thêm, vì đã trừ ngày lễ.
+   Buổi "Đổi lịch" vẫn tính, trừ khi có đăng ký nghỉ đúng ngày của buổi đó (ngày cũ hoặc ngày mới).
+   Mỗi buổi chỉ trừ một lần; đăng ký nghỉ vào ngày không có buổi học thì không trừ. */
+function tinhBuoi(id,m){const[y,t]=m.split('-').map(Number),dk=HP.dk.filter(x=>x[0]===id),nghi=dk.filter(x=>x[2]==='Nghỉ học').map(x=>x[1]),lich=[],tru=[],le=[];
+  for(let d=1;d<=new Date(Date.UTC(y,t,0)).getUTCDate();d++){if(!(HP.lich[id]||[]).includes(new Date(Date.UTC(y,t-1,d)).getUTCDay()+1))continue;
+    const ng=m+'-'+String(d).padStart(2,'0'),moi=dk.find(x=>x[2]==='Đổi lịch'&&x[1]===ng)?.[3];lich.push(ng);
+    if(HP.le.includes(ng))le.push(ng);else if(nghi.includes(ng))tru.push(ng);else if(moi&&nghi.includes(moi))tru.push(moi)}
+  return{lich:lich.length,tru,le,n:lich.length-tru.length-le.length}}
+const tien=n=>n.toLocaleString('vi-VN')+' đ',dmy=d=>d.split('-').reverse().join('/');
+/* Chỉ chọn được tháng hiện tại; cập nhật lại khi sang tháng mới mà trang vẫn mở. */
+const datThang=()=>{const m=day(new Date()).slice(0,7),o=$('hp-thang');if(o.value!==m)o.innerHTML=opts([[m,'Tháng '+m.split('-').reverse().join('/')]])};datThang();
+$('hp-form').onsubmit=e=>{e.preventDefault();datThang();const m=$('hp-thang').value,ph=$('hp-ph').value.trim().toUpperCase(),ca=HP.hv.filter(h=>h[3]===ph),con=ca.filter(h=>h[4]!=='Đã nghỉ'),bo=ca.filter(h=>h[4]==='Đã nghỉ');
+  if(!ca.length){$('hp-kq').innerHTML=`<p class="msg">Không tìm thấy mã phụ huynh ${esc(ph)}. Hãy kiểm tra lại mã, ví dụ PH_01.</p>`;return}
+  /* Học sinh "Đã nghỉ" không tính học phí, theo ghi chú ở sheet HocVien của HocPhi_LopPiano.xlsx. */
+  /* Số tiền = số buổi trong tháng × đơn giá theo Trình độ; null nếu trình độ chưa có đơn giá. */
+  const dong=con.map(([id,ten,td])=>{const b=tinhBuoi(id,m),g=HP.gia[td];return{id,ten,td,...b,g,t:g?b.n*g:null}});
+  const nhieu=dong.length>1,tongBuoi=dong.reduce((a,x)=>a+x.n,0),tongTien=dong.some(x=>x.t===null)?null:dong.reduce((a,x)=>a+x.t,0);
+  const kq={'Học sinh':dong.map(x=>({'Họ tên học sinh':x.ten,'Số buổi':x.n,'Số tiền':x.t}))};if(nhieu)kq['Tổng cộng']={'Số buổi':tongBuoi,'Số tiền':tongTien};
+  $('hp-kq').innerHTML=`<h3 style="font-size:28px;margin-bottom:12px">Tháng ${esc(m.split('-').reverse().join('/'))}, ${esc(ph)}</h3><div style="overflow-x:auto"><table><thead><tr><th>Học sinh</th><th class="n">Tổng số buổi</th><th class="n">Tổng học phí</th></tr></thead><tbody>${dong.map(({id,ten,td,lich,tru,le,n,g,t})=>`<tr><td><b>${esc(ten)}</b><br><span class="mute">${esc(id)}, ${esc(td)}, Thứ ${(HP.lich[id]||[]).join(', ')}<br>${lich} buổi theo lịch${le.length?`, trừ ${le.length} buổi nghỉ lễ (${le.map(dmy).join('; ')})`:''}${tru.length?`, nghỉ ${tru.length} buổi (${tru.map(dmy).join('; ')})`:''}<br>Đơn giá/buổi: ${g?tien(g):'Chưa có'}</span></td><td class="n">${n}</td><td class="n"><b>${g?tien(t):'Chưa có đơn giá'}</b></td></tr>`).join('')}</tbody>${nhieu?`<tfoot><tr><th>Tổng cộng</th><th class="n">${tongBuoi}</th><th class="n">${tongTien===null?'Chưa có đơn giá':tien(tongTien)}</th></tr></tfoot>`:''}</table></div><p class="mute" style="margin-top:14px">Số buổi là số ngày học theo thời khóa biểu trong tháng, trừ ngày nghỉ lễ và các buổi đã đăng ký nghỉ. Buổi đổi lịch vẫn được tính.${bo.length?' Không tính học sinh đã nghỉ: '+bo.map(h=>esc(h[1])).join(', ')+'.':''}</p><div class="row" style="justify-content:space-between;margin:28px 0 10px"><h3>Kết quả dạng JSON</h3><button data-hpcopy>Sao chép JSON</button></div><pre class="msg" id="hp-json" tabindex="0" style="margin:0;white-space:pre-wrap;font-size:14px">${esc(JSON.stringify(kq,null,2))}</pre><p class="mute" id="hp-cp" role="status"></p>`};
+$('hp-kq').onclick=async e=>{if(!e.target.closest('[data-hpcopy]'))return;const p=$('hp-json'),o=$('hp-cp');
+  try{await navigator.clipboard.writeText(p.textContent);o.textContent='Đã sao chép.'}catch{getSelection().selectAllChildren(p);o.textContent='Chưa sao chép được. Phần JSON đã được chọn sẵn, hãy sao chép thủ công.'}};
+for(const i of['hp-thang','hp-ph'])$(i).addEventListener('input',()=>$('hp-kq').innerHTML='')}
+
+/* ---------- Quản trị ---------- */
+const lv=['level','Trình độ',LV],df=['difficulty','Độ khó (1 đến 5)',D],tx=(k,l,o)=>[k,l,o];
+const STF=['staff','Khuông nhạc minh họa (ví dụ treble:C4,E4 hoặc bass:C3+E3+G3)'];
+const KINDS={
+ regs:{t:'Đăng ký',f:[tx('name','Họ tên học viên'),tx('age','Tuổi'),tx('guardian','Phụ huynh'),tx('email','Email'),tx('phone','Điện thoại'),tx('level','Trình độ'),tx('time','Thời gian có thể học'),tx('goal','Mục tiêu'),tx('note','Ghi chú','area'),tx('status','Trạng thái',['Mới','Đã liên hệ','Đã xếp lớp','Không học'])]},
+ students:{t:'Học viên',f:[tx('name','Họ tên học viên','req'),tx('guardian','Phụ huynh'),tx('email','Email'),tx('start','Bắt đầu từ giai đoạn','stages'),tx('status','Trạng thái',['Đang học','Tạm nghỉ','Đã nghỉ']),tx('note','Nhận xét của giáo viên','area')]},
+ lessons:{t:'Bài giảng',f:[tx('title','Tên bài','req'),lv,tx('topic','Chủ đề','req'),df,tx('stage','Giai đoạn trong lộ trình','stages'),tx('order','Thứ tự trong giai đoạn','num'),tx('summary','Tóm tắt'),tx('content','Nội dung (mỗi dòng một đoạn, bắt đầu bằng "- " để tạo gạch đầu dòng)','area'),STF,tx('link','Link tài liệu hoặc video (https://)','url')]},
+ sheets:{t:'Sheet nhạc',f:[tx('title','Tên bản nhạc','req'),tx('composer','Tác giả','req'),tx('group','Nhóm',GR),df,tx('key','Giọng'),tx('note','Ghi chú'),tx('link','Link file sheet (https://)','url')]},
+ stages:{t:'Lộ trình',f:[tx('order','Thứ tự','num'),tx('title','Tên giai đoạn','req'),lv,tx('goal','Mục tiêu','area')]},
+ questions:{t:'Câu hỏi test',f:[tx('text','Câu hỏi','req'),lv,STF,tx('a','Đáp án 1','req'),tx('b','Đáp án 2','req'),tx('c','Đáp án 3'),tx('d','Đáp án 4'),tx('correct','Đáp án đúng',[1,2,3,4])]}};
+let tab='regs',stu='',sort='n',queue=Promise.resolve();
+const tabsBar=()=>`<div class="tabs">${Object.entries(KINDS).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${v.t} (${(db[k]||[]).length})</button>`).join('')}</div>`;
+
+/* ---------- Tiến độ theo học viên ---------- */
+const vd=d=>/^\d{4}-\d\d-\d\d$/.test(d)?d.split('-').reverse().join('/'):'';
+const bar=(n,t)=>`<div class="bar" role="img" aria-label="${n} trên ${t} bài đã đạt"><i style="width:${t?n/t*100:0}%"></i></div>`;
+/* Chỉ tính các bài từ giai đoạn bắt đầu của học viên trở đi. */
+function track(x){const st=[...db.stages].sort(by('order')),from=+(st.find(s=>s.id===x.start)?.order??0),mine=Object.fromEntries(db.progress.filter(p=>p.student===x.id).map(p=>[p.lesson,p]));
+  const ok=l=>mine[l.id]?.status==='Đã đạt',sum=a=>({n:a.filter(ok).length,t:a.length});
+  const parts=st.map(s=>{const a=db.lessons.filter(l=>l.stage===s.id).sort(by('order'));return{s,a,in:+s.order>=from,...sum(a)}}),inn=parts.filter(p=>p.in),all=inn.flatMap(p=>p.a);
+  const dates=all.filter(ok).map(l=>mine[l.id].date).filter(vd).sort();
+  return{x,mine,parts,inn,all,...sum(all),dates,last:dates[dates.length-1]||'',now:inn.find(p=>p.n<p.t),doing:all.filter(l=>mine[l.id]?.status==='Đang học'),topics:[...new Set(all.map(l=>l.topic))].map(name=>({name,...sum(all.filter(l=>l.topic===name))}))}}
+const pct=k=>k.t?Math.round(k.n/k.t*100):0;
+function allStudents(){const T=db.students.map(track),act=T.filter(k=>k.x.status==='Đang học'),since=ago(30);
+  T.sort((a,b)=>(a.x.status!=='Đang học')-(b.x.status!=='Đang học')||(sort==='p'?pct(a)-pct(b):sort==='l'?a.last.localeCompare(b.last):0)||a.x.name.localeCompare(b.x.name,'vi'));
+  return`<div class="row"><button class="pri" data-edit="">Thêm học viên</button></div><div class="msg" id="am" style="margin-top:12px" role="status"></div>${T.length?`<div class="kpi"><div><b>${act.length}</b>học viên đang học</div><div><b>${act.length?Math.round(act.reduce((s,k)=>s+pct(k),0)/act.length)+'%':'0%'}</b>tiến độ trung bình</div><div><b>${act.reduce((s,k)=>s+k.dates.filter(d=>d>since).length,0)}</b>bài đạt trong 30 ngày qua</div></div>
+  <label style="display:block;max-width:300px;margin-bottom:14px"><span>Sắp xếp</span><select id="stsort">${opts([['n','Theo tên'],['p','Tiến độ thấp trước'],['l','Lâu chưa đạt bài mới trước']])}</select></label><div class="list">${T.map(k=>`<div class="st"><div><h3>${esc(k.x.name)}</h3><p>${esc(k.x.status)}</p></div><div><div class="pb"><b>${pct(k)}%</b><span>${k.n}/${k.t} bài đã đạt</span></div>${bar(k.n,k.t)}</div><p>${k.now?`Giai đoạn ${esc(k.now.s.order)}: ${esc(k.now.s.title)}`:k.t?'Đã hoàn thành lộ trình':'Chưa có bài trong lộ trình'}<br>${k.last?'Đạt bài gần nhất: '+vd(k.last):'Chưa đạt bài nào'}</p><button data-stu="${esc(k.x.id)}">Xem và đánh dấu</button></div>`).join('')}</div>`:none('Chưa có học viên. Thêm mới, hoặc chuyển từ mục Đăng ký.')}`}
+function oneStudent(){const k=track(db.students.find(x=>x.id===stu)),x=k.x,row=(t,o)=>`<div class="pb"><span>${esc(t)}</span><span>${o.n}/${o.t}</span></div>${bar(o.n,o.t)}`;
+  return`<div class="row"><button data-stu="">Tất cả học viên</button><button data-edit="${esc(x.id)}">Sửa hồ sơ</button><button data-del="${esc(x.id)}">Xóa</button></div><div class="msg" id="am" style="margin-top:12px" role="status"></div>
+  <h2 style="margin:24px 0 4px">${esc(x.name)}</h2><p class="mute">${esc(x.status)}${x.guardian?' · Phụ huynh: '+esc(x.guardian):''}</p>
+  <div class="kpi"><div><b>${pct(k)}%</b>${k.n}/${k.t} bài đã đạt</div><div><b>${k.now?esc(k.now.s.order)+'/'+k.parts.length:k.t?'Xong':'0'}</b>${k.now?esc(k.now.s.title):'lộ trình'}</div><div><b>${k.dates.filter(d=>d>ago(30)).length}</b>bài đạt trong 30 ngày qua${k.last?'<br><span class="mute">Gần nhất: '+vd(k.last)+'</span>':''}</div></div>
+  <div class="charts"><div class="ch"><h3>Theo giai đoạn</h3>${k.inn.map(p=>row(p.s.order+'. '+p.s.title,p)).join('')}</div><div class="ch"><h3>Theo chủ đề</h3>${k.topics.map(t=>row(t.name,t)).join('')}</div></div>
+  ${x.note?`<h3>Nhận xét của giáo viên</h3><p style="white-space:pre-line;margin-bottom:20px">${esc(x.note)}</p>`:''}<h3>Đánh dấu lộ trình</h3><p class="mute">Thay đổi được lưu ngay khi chọn.</p>
+  ${k.parts.map(p=>`<div style="padding-top:22px"><b>Giai đoạn ${esc(p.s.order)}: ${esc(p.s.title)}</b>${p.in?'':' <span class="mute">(trước điểm bắt đầu, không tính vào tiến độ)</span>'}${p.a.map(l=>{const m=k.mine[l.id],id=esc(l.id);return`<div class="mk"><span>${esc(l.title)}<em id="mm-${id}" role="status"></em></span><select id="ms-${id}" data-mark="${id}" aria-label="Trạng thái: ${esc(l.title)}">${['Chưa học','Đang học','Đã đạt'].map(o=>`<option ${o===(m?.status||'Chưa học')?'selected':''}>${o}</option>`).join('')}</select>${m?`<input type="date" id="md-${id}" data-mark="${id}" value="${esc(m.date)}" max="${ago(0)}" aria-label="Ngày: ${esc(l.title)}">`:'<span></span>'}</div>`}).join('')}</div>`).join('')}`}
+function mark(el){const l=el.dataset.mark,s=stu,id=s+'_'+l,isDate=el.type==='date',status=$('ms-'+l).value,old=db.progress.find(p=>p.id===id),date=isDate?el.value:old?.status===status?old.date:ago(0);
+  if(isDate&&!date)return;
+  const say=t=>{const m=$('mm-'+l);if(m)m.textContent=t};say('Đang lưu…');
+  queue=queue.then(async()=>{let err='';try{if(status==='Chưa học'){await api('remove',{kind:'progress',id});db.progress=db.progress.filter(p=>p.id!==id)}
+      else{const{item}=await api('save',{kind:'progress',item:{id,student:s,lesson:l,status,date}}),i=db.progress.findIndex(p=>p.id===id);i<0?db.progress.push(item):db.progress[i]=item}}catch(x){err='Chưa lưu được: '+x.message}
+    if(tab!=='students'||stu!==s)return;const f=document.activeElement?.id,y=scrollY;admin();scrollTo(0,y);if(f)$(f)?.focus({preventScroll:true});say(err||'Đã lưu')})}
+
+async function admin(){const A=$('admin');
+  if(!token){A.innerHTML=`<form id="login" class="ed" style="max-width:380px">${live?'<label><span>Mật khẩu giáo viên</span><input type="password" id="pw" required autocomplete="current-password"></label>':'<p>Bản xem thử không cần mật khẩu. Thay đổi chỉ lưu trên trình duyệt này.</p>'}<div><button class="pri">Vào quản trị</button></div><div class="msg" id="lm" role="status"></div></form>`;
+    $('login').onsubmit=async e=>{e.preventDefault();$('lm').textContent='Đang kiểm tra…';try{token=(await api('login',{password:$('pw')?.value})).token;await priv();admin()}catch(x){token='';$('lm').textContent=x.message}};return}
+  if(tab==='students'){A.innerHTML=tabsBar()+(db.students.some(x=>x.id===stu)?oneStudent():allStudents());if($('stsort'))$('stsort').value=sort;return}
+  const K=KINDS[tab],a=[...(db[tab]||[])];tab==='lessons'?a.sort(stageOrder):tab==='stages'?a.sort(by('order')):tab==='regs'&&a.sort((x,y)=>String(y.created).localeCompare(x.created));
+  const empty=live&&!db.lessons.length&&!db.sheets.length&&!db.stages.length&&!db.questions.length;
+  A.innerHTML=tabsBar()+`<div class="row">${tab==='regs'?'':'<button class="pri" data-edit="">Thêm mới</button>'}${empty?'<button data-seed>Nạp nội dung mẫu</button>':''}</div><div class="msg" id="am" style="margin-top:12px" role="status"></div>${a.map(x=>`<div class="adm"><div><b>${esc(x.title||x.text||x.name)}</b><p>${esc(tab==='regs'?[`${x.status} · ${new Date(x.created).toLocaleString('vi-VN')}`,...K.f.slice(1,-1).filter(f=>x[f[0]]).map(f=>f[1]+': '+x[f[0]])].join('\n'):[x.composer,x.group,x.level,x.topic,x.difficulty&&'Độ khó '+x.difficulty+'/5'].filter(Boolean).join(' · '))}</p></div><div class="row">${tab!=='regs'?'':db.students.some(h=>h.reg===x.id)?'<span class="mute">Đã là học viên</span>':`<button data-enroll="${esc(x.id)}">Thêm vào học viên</button>`}<button data-edit="${esc(x.id)}">Sửa</button><button data-del="${esc(x.id)}">Xóa</button></div></div>`).join('')||none(tab==='regs'?'Chưa có đăng ký nào.':'Chưa có mục nào.')}`}
+function edit(id,pre={}){const K=KINDS[tab],kind=tab,x=db[kind].find(i=>i.id===id)||pre;
+  open((id?'Sửa: ':'Thêm: ')+K.t,`<form class="ed" id="ed">${K.f.map(([k,l,o])=>{const v=x[k]??'',c=`id="e-${k}" name="${k}"`,ch=o==='stages'?[...db.stages].sort(by('order')).map(s=>[s.id,s.order+'. '+s.title]):Array.isArray(o)?o:0;
+    return`<label><span>${esc(l)}${o==='req'?' *':''}</span>${ch?`<select ${c}>${opts(ch)}</select>`:o==='area'?`<textarea ${c} rows="6">${esc(v)}</textarea>`:`<input ${c} value="${esc(v)}" ${o==='req'?'required':o==='num'?'type="number" min="1" required':o==='url'?'type="url" pattern="https://.*"':''}>`}</label>`}).join('')}<div class="row"><button class="pri">Lưu</button></div><div class="msg" id="em" role="status"></div></form>`);
+  K.f.forEach(([k])=>{const e=$('e-'+k);if(e.tagName==='SELECT'&&x[k]!=null)e.value=x[k]});
+  $('ed').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.pri');b.disabled=true;$('em').textContent='Đang lưu…';
+    try{const r=await api('save',{kind,item:{...x,...Object.fromEntries(new FormData(e.target))}}),i=db[kind].findIndex(y=>y.id===r.item.id);i<0?db[kind].push(r.item):db[kind][i]=r.item;dlg.close();draw()}catch(z){$('em').textContent='Chưa lưu được: '+z.message;b.disabled=false}}}
+
+/* ---------- Điều hướng, sự kiện ---------- */
+function topics(){const v=$('lt').value;$('lt').innerHTML=opts([...new Set(db.lessons.map(l=>l.topic))],'Tất cả');$('lt').value=v;if(!$('lt').value)$('lt').value=''}
+function draw(){topics();doors();lessons();sheets();stages();stats();drawQuiz();admin()}
+function go(h,top=true){const id=$(h)?.parentElement?.tagName==='MAIN'?h:'home';document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(id==='lo-trinh')stages();if(top)scrollTo(0,0)}
+const nav=h=>{try{location.hash=h}catch{}go(h)};
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+document.addEventListener('click',async e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();return nav(a.getAttribute('href').slice(1))}
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if('close'in d)dlg.close();if(d.lesson)showLesson(d.lesson);if(d.play)play(d.play);
+  if('group'in d){group=d.group;sheets()}
+  if(d.sl){$('lq').value='';$('ll').value='';$('lt').value='';$('ld').value=d.sl;lessons();nav('bai-giang')}
+  if(d.ss){$('sq').value='';group='';$('sd').value=d.ss;sheets();nav('sheet-nhac')}
+  if('start'in d){quiz={at:0,ans:{}};drawQuiz()}
+  if('prev'in d){quiz.at--;drawQuiz()}
+  if('next'in d){quiz.at===db.questions.length-1?quiz.end=1:quiz.at++;drawQuiz();scrollTo(0,0)}
+  if('use'in d){$('r-level').value=result().level;nav('dang-ky')}
+  if(d.tab){tab=d.tab;stu='';admin()}if('stu'in d){stu=d.stu;admin();scrollTo(0,0)}
+  if(d.enroll){const g=db.regs.find(x=>x.id===d.enroll);tab='students';stu='';admin();edit('',{name:g.name,guardian:g.guardian,email:g.email,reg:g.id,start:[...db.stages].sort(by('order')).find(s=>s.level===g.level)?.id})}if('edit'in d)edit(d.edit);
+  if(d.del){if(!d.sure){d.sure=1;b.textContent='Bấm lần nữa để xóa';setTimeout(()=>{if(b.isConnected){delete d.sure;b.textContent='Xóa'}},4000);return}
+    b.disabled=true;try{await api('remove',{kind:tab,id:d.del});db[tab]=db[tab].filter(x=>x.id!==d.del);if(tab==='students')db.progress=db.progress.filter(x=>x.student!==d.del);draw()}catch(x){b.disabled=false;$('am').textContent='Chưa xóa được: '+x.message}}
+  if('seed'in d){b.disabled=true;$('am').textContent='Đang nạp…';try{await api('seed',{data:SEED});await load()}catch(x){b.disabled=false;$('am').textContent=x.message}}});
+document.addEventListener('change',e=>{if(e.target.dataset.mark)return mark(e.target);if(e.target.id==='stsort'){sort=e.target.value;admin();$('stsort').focus();return}
+  const i=e.target.dataset.done;if(i){e.target.checked?done[i]=1:delete done[i];store.set('piano-done',done);const s=scrollY;stages();scrollTo(0,s);if(!dlg.open)document.querySelector(`#stages [data-done="${CSS.escape(i)}"]`)?.focus()}});
+for(const i of['lq','ll','lt','ld'])$(i).oninput=lessons;for(const i of['sq','sd','ss'])$(i).oninput=sheets;
+
+async function load(){const r=await api('load');for(const k of['lessons','sheets','stages','questions'])db[k]=r[k]||[];if(token)await priv();draw()}
+async function priv(){const r=await api('regs');for(const k of PRIV)db[k]=r[k]||[]}
+async function start(s={}){$('demo').hidden=live;if(s.quiz)quiz=s.quiz;go(location.hash.slice(1),false);
+  try{await load()}catch(x){$('demo').hidden=false;$('demo').querySelector('p').textContent='Không tải được dữ liệu: '+x.message}
+  for(const[k,v]of Object.entries(s.reg||{}))if($('r-'+k))$('r-'+k).value=v;
+  for(const[k,v]of Object.entries(s.lh||{}))if($(k))$(k).value=v}
+const hot=self.claude?.hot;hot?.snapshot?.(()=>({quiz,reg:Object.fromEntries(new FormData($('reg'))),lh:{'lh-hv':$('lh-hv').value,'lh-sdt':$('lh-sdt').value,'hp-ph':$('hp-ph').value,'hp-thang':$('hp-thang').value}}));
+hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data||{});
+}
+</script></body></html>
