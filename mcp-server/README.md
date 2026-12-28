@@ -2,7 +2,8 @@
 
 Server cho phép ứng dụng AI tra kho bài giảng của website (chỉ đọc). Dùng lại tool `search_lessons` của T01 trong `../chatbot`.
 
-![Client gọi được server](anh/client-goi-server.png)
+<img width="1948" height="868" alt="image" src="https://github.com/user-attachments/assets/a3b07060-b373-46d6-98c3-4788affc6bad" />
+
 
 ## Vai trò
 
