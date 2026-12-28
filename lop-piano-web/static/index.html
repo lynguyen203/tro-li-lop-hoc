@@ -1,0 +1,29 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản lý lớp Piano</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:wght@700&display=swap"><link rel="stylesheet" href="/static/app.css"></head><body>
+<div id="gate"><form id="login"><h1>Lớp học piano</h1><p>Chọn đối tượng rồi đăng nhập.</p>
+<fieldset class="roles"><legend class="sr">Bạn là</legend><label><input type="radio" name="role" value="gv" checked><span>Giáo viên</span></label><label><input type="radio" name="role" value="ph"><span>Phụ huynh</span></label><label><input type="radio" name="role" value="tv"><span>Tư vấn viên</span></label><label><input type="radio" name="role" value="khach"><span>Khách</span></label></fieldset>
+<input id="name" required maxlength="60" autocomplete="off"><p id="lerr" role="alert"></p><button class="pri">Vào trang</button></form><div class="keys"><div class="kb" aria-hidden="true"></div></div></div>
+<div id="app" hidden>
+<header><div class="wrap"><span class="brand">Lớp học piano</span><nav id="nav" aria-label="Chính"></nav><span id="who"></span><button id="out">Đăng xuất</button></div></header>
+<main>
+<section id="home">
+<div class="hero"><div class="wrap"><div><h1>Chào mừng đến lớp nhạc Anh Thu</h1><p>Quản lý dữ liệu học viên, học phí, báo cáo, lịch và giáo án</p><div class="row"><button class="btn" data-go="skills">Khám phá tính năng</button><button class="btn gh" data-go="data" id="godata">Cập nhật dữ liệu</button></div></div>
+<div class="page"><svg id="staff" viewBox="0 0 300 130" role="img" aria-label="Khuông nhạc khóa Son"></svg><output id="note">Chạm một phím đàn để nghe và xem nốt</output></div></div>
+<div class="keys"><div class="kb" id="kb"></div></div></div>
+<div class="wrap doors" id="doors"></div>
+</section>
+<section id="data" class="wrap sec" hidden><div class="head"><h2>Kho dữ liệu</h2><p>Sửa trực tiếp trong ô rồi bấm Lưu thay đổi. Mỗi lần lưu đều có bản sao lưu.</p></div><div class="chips" id="sheets"></div>
+<div class="bar-tools"><input id="q" type="search" placeholder="Lọc trong bảng" aria-label="Lọc trong bảng"><button id="add">+ Thêm dòng</button><button id="save" class="pri">Lưu thay đổi</button>
+<button id="reveal">Hiện/ẩn email, SĐT</button><a class="btn" href="/api/export.xlsx">⬇ Xuất Excel</a><button id="imp">⬆ Nhập Excel</button><input type="file" id="file" accept=".xlsx" hidden></div>
+<div class="wrapt mask" id="table"></div></section>
+<section id="skills" class="wrap sec" hidden><div class="head"><h2>Tính năng của lớp</h2><p id="skhint"></p></div><div class="grid" id="cards"></div><div id="result" hidden><div class="bar-tools"><span id="rtitle"></span><button id="print" class="pri">In / Lưu PDF</button><a id="ropen" target="_blank">Mở tab mới</a></div><iframe id="frame" title="Kết quả"></iframe></div></section>
+<section id="logs" class="wrap sec" hidden><div class="head"><h2>Nhật ký chạy</h2><p id="loghint"></p></div><div class="bar-tools"><select id="luser" aria-label="Người dùng"></select><select id="ltype" aria-label="Loại hoạt động"></select><button id="lreload">Tải lại</button></div><div class="wrapt" id="logtable"></div></section>
+<section id="guide" class="wrap sec" hidden><div class="head"><h2>Hướng dẫn</h2></div><div class="md" id="gtext"></div></section>
+</main><footer><div class="wrap">Lớp học piano · Trang quản lý nội bộ</div></footer>
+<button id="chatbtn" class="pri" aria-expanded="false">💬 Hỏi đáp <b id="chatn" hidden></b></button>
+<div id="chat" role="dialog" aria-label="Hỏi đáp" hidden>
+<div class="chead"><b>Hỏi đáp</b><span id="ctabs"><button data-ctab="chat" class="on">Trợ lý</button><button data-ctab="tuvan">Tư vấn viên</button><button data-ctab="cho">Chờ trả lời</button><button data-ctab="hoithoai">Hội thoại</button></span><button id="chatx" aria-label="Đóng">✕</button></div>
+<div id="cmsgs" aria-live="polite"></div><div id="chint"></div>
+<form id="cform"><input id="cinput" maxlength="500" placeholder="Nhập câu hỏi…" aria-label="Câu hỏi" autocomplete="off"><button class="pri">Gửi</button></form>
+</div></div><div id="msg" role="status" hidden></div>
+<script src="/static/app.js"></script><script src="/static/chat.js"></script></body></html>
