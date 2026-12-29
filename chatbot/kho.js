@@ -16,3 +16,13 @@ export async function docKho(file = new URL('../docs/index.html', import.meta.ur
   const { lessons, stages } = JSON.parse(vm.runInNewContext(`JSON.stringify(${seed})`));
   return { nguon: 'SEED trong docs/index.html', lessons, stages };
 }
+
+// Kết nối database 
+
+// const [lessons, stages] = await Promise.all([
+//  pool.query('SELECT id, stage, "order", level, title, topic, difficulty, summary, content, staff, link FROM lessons'),
+//  pool.query('SELECT id, "order", title, level, goal FROM stages')
+// ]);
+
+// export async function docKho(file = ...) {
+// if (process.env.DATABASE_URL) return docPostgres();   // không có thì dùng dữ liệu mẫu như cũ
