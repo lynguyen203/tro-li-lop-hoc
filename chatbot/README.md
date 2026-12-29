@@ -13,5 +13,3 @@ Model đề xuất tool và tham số, host kiểm tra rồi mới chạy. Tool 
     npm install
     npm test
     npm start      # cần biến môi trường ANTHROPIC_API_KEY
-
-Repo này công khai: không đưa API key hay thông tin học viên lên. Không đặt API key trong `docs/`.
