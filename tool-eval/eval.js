@@ -3,19 +3,19 @@
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import Anthropic from '@anthropic-ai/sdk';
-import { chayServer } from '../mcp-permissions/server.js';
-import { taoHost } from '../mcp-permissions/host.js';
+import { taoHost } from '../mcp-server/host.js';
+import { QUYEN as quyen, chayHttp } from '../mcp-server/kho-mcp.js';
 import { baoCao, toolDaChon } from './cham.js';
 
 if (!process.env.ANTHROPIC_API_KEY) { console.error('Chưa đặt biến môi trường ANTHROPIC_API_KEY.'); process.exit(1); }
 const doc = f => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8'));
 const MODEL = process.env.CLAUDE_MODEL || 'claude-haiku-5-5';
-// Cùng câu lệnh hệ thống với mcp-permissions/start.js
+// Cùng câu lệnh hệ thống với mcp-server/start.js
 const SYSTEM = 'Bạn là trợ lý quản lý kho bài giảng piano. Dùng tool để thực hiện yêu cầu. Nếu bị từ chối quyền, nói rõ việc chưa được thực hiện và lý do, không tìm cách khác.';
 
 // Lấy định nghĩa tool từ chính MCP server của T03, để đo đúng thứ model nhìn thấy
-const quyen = doc('../mcp-permissions/quyen.json'), token = randomBytes(24).toString('base64url');
-const sv = await chayServer(quyen, { [token]: 'tro-ly' });
+const token = randomBytes(24).toString('base64url');
+const sv = await chayHttp({ tokens: { [token]: 'tro-ly' } });
 const host = await taoHost({ url: sv.url, token, quyen, trace: () => {}, che: x => x, hoi: async () => false });
 const tools = host.tools.map(t => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
 await host.dong(); sv.dong();

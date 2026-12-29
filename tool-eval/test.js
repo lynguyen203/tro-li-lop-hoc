@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { KHONG_GOI, baoCao, toolDaChon } from './cham.js';
 
 const doc = f => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8'));
-const cau = doc('cau-hoi.json'), nhan = [...Object.keys(doc('../mcp-permissions/quyen.json').host.tools), KHONG_GOI];
+const cau = doc('cau-hoi.json'), nhan = [...Object.keys(doc('../mcp-server/quyen.json').host.tools), KHONG_GOI];
 assert.equal(new Set(cau.map(c => c.id)).size, cau.length);
 assert.equal(new Set(cau.map(c => c.cau)).size, cau.length);
 for (const c of cau) assert.ok(nhan.includes(c.nhan), c.id);

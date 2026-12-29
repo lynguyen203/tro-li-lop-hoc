@@ -1,8 +1,10 @@
-# A01: Vòng lặp agent có giới hạn
+# Agent: vòng lặp có giới hạn, chạy tiếp được
+
+## Vòng lặp
 
 [`vong-lap.js`](vong-lap.js) gọi model, chạy tool, lặp lại cho tới khi có câu trả lời hoặc chạm giới hạn. Tool dùng lại `search_lessons` trong `../chatbot`.
 
-## Giới hạn
+### Giới hạn
 
 | Giới hạn | Mặc định |
 |---|---|
@@ -13,7 +15,7 @@
 
 Token được kiểm tra trước mỗi lần gọi, nên lần gọi cuối có thể vượt mức này tối đa bằng `max_tokens` của nó.
 
-## Xử lý từng stop_reason
+### Xử lý từng stop_reason
 
 | stop_reason | Xử lý |
 |---|---|
@@ -29,10 +31,27 @@ Token được kiểm tra trước mỗi lần gọi, nên lần gọi cuối c�
 
 `test.js` đối chiếu danh sách này với kiểu `StopReason` của SDK đang cài.
 
+`chatbot` và `mcp-server` dùng chung vòng lặp này.
+
+## Lưu kế hoạch và tiến độ
+
+[`agent.js`](agent.js) chia mục tiêu thành các bước và ghi tiến độ ra file ([`trang-thai.js`](trang-thai.js)). Bị tắt giữa chừng thì tiến trình mới đọc file rồi làm tiếp.
+
+1. Model lập kế hoạch qua tool `luu_ke_hoach`; kế hoạch được ghi ra file ngay.
+2. Trước mỗi bước ghi `dang_lam`, xong thì ghi `xong` kèm kết quả.
+3. Mỗi bước bắt đầu bằng ngữ cảnh trống. Tin nhắn đầu tiên dựng từ file: mục tiêu, kế hoạch, tiến độ, kết quả đã có.
+4. Khi chạy tiếp, bước `xong` được bỏ qua, bước `dang_lam` được làm lại. Làm lại an toàn vì tool chỉ đọc.
+5. Một bước thử tối đa 3 lần rồi đánh dấu `loi` kèm lý do.
+
+Mỗi lúc chỉ chạy một tiến trình trên cùng một file trạng thái.
+
 ## Chạy
 
     npm install
-    npm test       # không cần API key
-    npm start      # model thật, cần ANTHROPIC_API_KEY
+    npm test                        # không cần API key
 
-Trace nằm trong `logs/`.
+    npm start                       # vòng lặp với model thật, cần ANTHROPIC_API_KEY
+    npm run moi -- --tat-o 2        # việc nhiều bước, tự tắt giữa bước 2
+    npm run tiep                    # tiến trình mới, làm tiếp tới hết
+
+Trace nằm trong `logs/`, kết quả việc nhiều bước trong `ket-qua.md`.

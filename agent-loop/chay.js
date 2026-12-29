@@ -9,7 +9,7 @@ import { taoTrace } from './trace.js';
 import { chayAgent, thongBao } from './vong-lap.js';
 
 if (!process.env.ANTHROPIC_API_KEY) { console.error('Chưa đặt biến môi trường ANTHROPIC_API_KEY.'); process.exit(1); }
-const kho = await docKho(), { log, file } = taoTrace('model', true);
+const kho = await docKho(), { log, file } = taoTrace(import.meta.url, 'model', true);
 const chung = { client: new Anthropic(), model: process.env.CLAUDE_MODEL || 'claude-haiku-5-5', tools: [TOOL], log,
   system: 'Bạn là chatbot tư vấn bài giảng của website lớp học piano. Chỉ giới thiệu bài có trong kết quả tool. Không tìm thấy thì nói kho chưa có bài phù hợp.',
   goiTool: async b => handleToolUse(kho, b) };

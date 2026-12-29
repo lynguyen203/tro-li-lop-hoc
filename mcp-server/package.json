@@ -2,15 +2,19 @@
   "name": "mcp-kho-bai-giang",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "postinstall": "npm install --prefix ../chatbot",
+    "test": "node test.js",
+    "start": "node start.js",
     "client": "node client.js",
     "server:http": "node server.js --http",
     "client:http": "node client.js --http",
     "cau-hinh": "node cau-hinh.js"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@modelcontextprotocol/client": "^2.6.0",
     "@modelcontextprotocol/node": "^2.1.3",
     "@modelcontextprotocol/server": "^2.6.0"

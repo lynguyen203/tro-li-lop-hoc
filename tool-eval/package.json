@@ -2,11 +2,14 @@
   "name": "tool-eval",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "postinstall": "npm install --prefix ../mcp-permissions",
     "test": "node test.js",
     "start": "node eval.js"
   },
-  "dependencies": { "@anthropic-ai/sdk": "^1.25.0" }
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  }
 }

@@ -6,7 +6,7 @@ import { handleToolUse } from '../chatbot/host.js';
 import { taoTrace } from './trace.js';
 import { STOP_REASONS, chayAgent, thongBao } from './vong-lap.js';
 
-const kho = await docKho(), { log, file } = taoTrace('test');
+const kho = await docKho(), { log, file } = taoTrace(import.meta.url, 'test');
 const chu = text => ({ type: 'text', text }), tu = (id, input = { topic: 'Nhịp' }) => ({ type: 'tool_use', id, name: 'search_lessons', input });
 const r = (stop_reason, content = [], them = {}) => ({ id: 'msg_gia', model: 'gia', stop_reason, content, usage: { output_tokens: 10 }, ...them });
 

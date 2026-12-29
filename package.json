@@ -1,0 +1,16 @@
+{
+  "name": "tro-li-lop-hoc",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "chatbot",
+    "agent-loop",
+    "mcp-server",
+    "tool-eval"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces"
+  }
+}

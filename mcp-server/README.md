@@ -1,6 +1,6 @@
-# T02: MCP server kho bài giảng piano
+# T02, T03: MCP server kho bài giảng piano
 
-Server cho phép ứng dụng AI tra kho bài giảng của website (chỉ đọc). Dùng lại tool `search_lessons` của T01 trong `../chatbot`.
+Server cho phép ứng dụng AI tra kho bài giảng của website. Mặc định chỉ đọc; phần phân quyền ở cuối trang. Dùng lại tool `search_lessons` của T01 trong `../chatbot`.
 
 <img width="1948" height="868" alt="image" src="https://github.com/user-attachments/assets/a3b07060-b373-46d6-98c3-4788affc6bad" />
 
@@ -11,7 +11,7 @@ Server cho phép ứng dụng AI tra kho bài giảng của website (chỉ đọ
 |---|---|---|
 | Host | Ứng dụng người dùng mở, chứa model, quản lý các client và quyền | Claude Desktop |
 | Client | Thành phần trong host, mỗi client giữ kết nối với một server | Client của Claude Desktop, hoặc `client.js` khi thử |
-| Server | Cung cấp tools, resources, prompts | `server.js` |
+| Server | Cung cấp tools, resources, prompts | `server.js`, `kho-mcp.js` |
 
 ## Tools, resources, prompts
 
@@ -29,7 +29,7 @@ Server cho phép ứng dụng AI tra kho bài giảng của website (chỉ đọ
 | Dùng khi | Server và ứng dụng trên cùng máy, một người dùng, đọc file cục bộ | Nhiều người hoặc nhiều máy dùng chung, server đặt trên mạng |
 | Cần chú ý | stdout chỉ dành cho thông điệp MCP, log ghi ra stderr | Đăng nhập, HTTPS, kiểm tra Host và Origin |
 
-Bài này dùng stdio là chính vì server chạy trên máy cá nhân. Bản HTTP chỉ mở ở `127.0.0.1` để thử, chưa có đăng nhập.
+Bài này dùng stdio là chính vì server chạy trên máy cá nhân. Bản HTTP chỉ mở ở `127.0.0.1` để thử, không cần token và chỉ có quyền đọc.
 
 ## Chạy
 
@@ -40,3 +40,24 @@ Bài này dùng stdio là chính vì server chạy trên máy cá nhân. Bản H
     npm run client:http     # cửa sổ 2
 
 Thêm vào Claude Desktop: `npm run cau-hinh` in đoạn cấu hình cho `claude_desktop_config.json`.
+
+## Phân quyền
+
+Quyền do host và server quyết định, không phải model. Cấu hình: [`quyen.json`](quyen.json).
+
+| Tool | Luật ở host | Scope server yêu cầu | Vai trò `chi-doc` | Vai trò `tro-ly` |
+|---|---|---|---|---|
+| `search_lessons` | allow | `lessons:read` | có | có |
+| `update_lesson` | ask | `lessons:write` | không | có |
+| `delete_lesson` | deny | `lessons:delete` | không | không |
+| Tool khác | deny (mặc định) | | | |
+
+- **Host** (`host.js`): `allow` chạy ngay, `ask` hỏi người dùng, `deny` chặn trước khi gửi.
+- **Server** (`kho-mcp.js`): kiểm tra lại theo vai trò của token, nên vẫn chặn khi host bị bỏ qua.
+- **Token**: tạo ngẫu nhiên mỗi lần chạy, chỉ nằm trong bộ nhớ, bị che trong trace và trong kết quả gửi cho model.
+- **Dữ liệu**: sửa và xóa trên bản sao trong bộ nhớ, không đụng tới website.
+
+    npm test       # test quyền, không cần API key
+    npm start      # model thật, cần ANTHROPIC_API_KEY, có hỏi y/N
+
+Trace nằm trong `logs/`.

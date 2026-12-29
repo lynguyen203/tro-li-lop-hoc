@@ -2,14 +2,13 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { chayServer } from './server.js';
+import { QUYEN as quyen, chayHttp } from './kho-mcp.js';
 import { taoCheToken, taoHost, taoTrace } from './host.js';
 
-const quyen = JSON.parse(readFileSync(new URL('quyen.json', import.meta.url), 'utf8'));
 const CHI_DOC = randomBytes(24).toString('base64url'), TRO_LY = randomBytes(24).toString('base64url'); // tạo mới mỗi lần chạy
 const che = taoCheToken([CHI_DOC, TRO_LY]);
 const { ghi, file } = taoTrace('test', che);
-const sv = await chayServer(quyen, { [CHI_DOC]: 'chi-doc', [TRO_LY]: 'tro-ly' });
+const sv = await chayHttp({ tokens: { [CHI_DOC]: 'chi-doc', [TRO_LY]: 'tro-ly' } });
 let traLoi = false, soLanHoi = 0;
 const mo = token => taoHost({ url: sv.url, token, quyen, trace: ghi, che, hoi: async () => { soLanHoi++; return traLoi; } });
 const troLy = await mo(TRO_LY), chiDoc = await mo(CHI_DOC);
@@ -45,5 +44,8 @@ try {
     const t = readFileSync(file, 'utf8');
     for (const x of [TRO_LY, CHI_DOC]) { assert.ok(!t.includes(x)); assert.ok(!r.text.includes(x)); }
     assert.ok(t.includes('[ĐÃ CHE]')); });
-  console.log('\nTất cả 11 test đạt. Trace:', decodeURIComponent(file.pathname));
+  await test('không có token (server:http, stdio): chỉ thấy tool đọc', async () => {
+    const mo = await chayHttp(), h = await taoHost({ url: mo.url, token: 'khong-can', quyen, trace: ghi, che, hoi: async () => true });
+    try { assert.deepEqual(h.tools.map(t => t.name), ['search_lessons']); } finally { await h.dong(); mo.dong(); } });
+  console.log('\nTất cả 12 test đạt. Trace:', decodeURIComponent(file.pathname));
 } finally { await troLy.dong(); await chiDoc.dong(); sv.dong(); }

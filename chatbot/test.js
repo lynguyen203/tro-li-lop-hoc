@@ -35,8 +35,9 @@ for (const [ten, input, mong, name] of cases) {
 const tu = (id, input) => ({ stop_reason: 'tool_use', content: [{ type: 'tool_use', id, name: 'search_lessons', input }] });
 const kich = [tu('a', { topic: 'Hòa thanh' }), tu('b', { topic: 'Hòa âm' }), { stop_reason: 'end_turn', content: [{ type: 'text', text: 'xong' }] }];
 const ev = [];
-await chat({ messages: { create: async () => kich.shift() } }, kho, 'q', (e, d) => ev.push([e, d.is_error ?? false]));
-assert.deepEqual(ev, [['user', false], ['tool_use', false], ['tool_result', true], ['tool_use', false], ['tool_result', false], ['answer', false]]);
+const traLoi = await chat({ messages: { create: async () => kich.shift() } }, kho, 'q', (e, d) => { if (['tool_use', 'tool_result', 'ket_thuc'].includes(e)) ev.push([e, d.is_error ?? false]); });
+assert.equal(traLoi, 'xong');
+assert.deepEqual(ev, [['tool_use', false], ['tool_result', true], ['tool_use', false], ['tool_result', false], ['ket_thuc', false]]);
 console.log('PASS Vòng lặp gọi sai, sửa, gọi lại (model giả)');
 
 // Khi website đã nối Google Sheet (API_URL khác rỗng); Sheet trả số dưới dạng chữ

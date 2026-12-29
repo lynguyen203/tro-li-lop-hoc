@@ -7,6 +7,12 @@ Website quản lý bài giảng nhạc lý, lộ trình học, sheet nhạc, th�
 |---|---|
 | `docs/` | Website, chạy trên GitHub Pages |
 | `apps-script/Code.gs` | Lưu dữ liệu vào Google Sheet, gửi mail |
+| `chatbot/` | Tool tra cứu bài giảng, đọc kho dữ liệu, chatbot dòng lệnh |
+| `agent-loop/` | Vòng lặp agent dùng chung, lưu tiến độ và chạy tiếp |
+| `mcp-server/` | MCP server và phân quyền |
+| `tool-eval/` | Đo tỉ lệ model chọn đúng tool |
+
+Bốn thư mục cuối cần Node.js 20 trở lên. Chạy `npm install` một lần ở thư mục gốc, rồi `npm test` để thử tất cả.
 
 Không đưa mật khẩu hay thông tin học viên vào repo này. Mật khẩu nằm trong Script Properties, thông tin học viên nằm trong Google Sheet.
 

@@ -1,6 +1,7 @@
-import { appendFileSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
+import { taoTrace } from '../agent-loop/trace.js';
+import { chayAgent, thongBao } from '../agent-loop/vong-lap.js';
 import { docKho } from './kho.js';
 import { TOOL, ToolError, searchLessons, validate } from './tool.js';
 
@@ -22,36 +23,14 @@ export function handleToolUse(kho, { id, name, input }) {
   }
 }
 
+/** Dùng vòng lặp chung trong agent-loop: có giới hạn và xử lý mọi stop_reason. Trả câu để hiển thị. */
 export async function chat(client, kho, question, log) {
-  const messages = [{ role: 'user', content: question }];
   log('user', { text: question, nguon_du_lieu: kho.nguon });
-  for (let i = 0; i < 5; i++) { // chặn vòng lặp vô hạn
-    const r = await client.messages.create({ model: MODEL, max_tokens: 2048, system: SYSTEM, tools: [TOOL], messages });
-    messages.push({ role: 'assistant', content: r.content });
-    if (r.stop_reason !== 'tool_use') {
-      const text = r.content.filter(b => b.type === 'text').map(b => b.text).join('');
-      log('answer', { message_id: r.id, model: r.model, stop_reason: r.stop_reason, text });
-      return text;
-    }
-    const results = r.content.filter(b => b.type === 'tool_use').map(b => {
-      log('tool_use', { message_id: r.id, model: r.model, id: b.id, name: b.name, input: b.input });
-      const kq = handleToolUse(kho, b);
-      log('tool_result', kq);
-      return kq;
-    });
-    messages.push({ role: 'user', content: results });
-  }
-  log('stopped', { reason: 'Quá 5 lượt gọi' });
+  return thongBao(await chayAgent({ client, model: MODEL, system: SYSTEM, tools: [TOOL], cau: question, log,
+    goiTool: async b => handleToolUse(kho, b) }));
 }
 
-function ghiLog(ten) {
-  mkdirSync(new URL('logs/', import.meta.url), { recursive: true });
-  const f = new URL(`logs/${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}_${ten}.jsonl`, import.meta.url);
-  return (event, data) => {
-    const line = JSON.stringify({ time: new Date().toISOString(), event, ...data });
-    console.log(line); appendFileSync(f, line + '\n');
-  };
-}
+const ghiLog = ten => taoTrace(import.meta.url, ten, true).log;
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!process.env.ANTHROPIC_API_KEY) { console.error('Chưa đặt biến môi trường ANTHROPIC_API_KEY.'); process.exit(1); }

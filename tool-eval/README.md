@@ -10,7 +10,7 @@ Cho model đọc từng câu hỏi trong [`cau-hoi.json`](cau-hoi.json), xem lư
 | `khong_goi` | 6 | Chào hỏi, ngoài phạm vi, hoặc thiếu thông tin cần hỏi lại |
 
 - **Cách tính:** số câu chọn đúng / tổng số câu. Gọi nhiều tool khác nhau trong một lượt tính là sai.
-- **Định nghĩa tool:** lấy trực tiếp từ MCP server trong `../mcp-permissions`.
+- **Định nghĩa tool:** lấy trực tiếp từ MCP server trong `../mcp-server`.
 - **Kết quả:** mỗi lần chạy lưu một báo cáo `.md` và dữ liệu từng câu `.jsonl` trong `ket-qua/`.
 
 ## Chạy
