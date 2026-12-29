@@ -1,0 +1,21 @@
+{
+  "host": {
+    "mac_dinh": "deny",
+    "tools": {
+      "search_lessons": "allow",
+      "update_lesson": "ask",
+      "delete_lesson": "deny"
+    }
+  },
+  "server": {
+    "scope_can_co": {
+      "search_lessons": "lessons:read",
+      "update_lesson": "lessons:write",
+      "delete_lesson": "lessons:delete"
+    },
+    "vai_tro": {
+      "chi-doc": ["lessons:read"],
+      "tro-ly": ["lessons:read", "lessons:write"]
+    }
+  }
+}

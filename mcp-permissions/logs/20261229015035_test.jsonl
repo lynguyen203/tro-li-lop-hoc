@@ -1,0 +1,33 @@
+{"time":"2026-12-29T01:50:35.699Z","event":"test","ten":"allow: search_lessons chạy ngay, không hỏi"}
+{"time":"2026-12-29T01:50:35.700Z","event":"de_xuat","tool":"search_lessons","input":{"topic":"Nhịp"},"luat_host":"allow"}
+{"time":"2026-12-29T01:50:35.708Z","event":"ket_qua","tool":"search_lessons","is_error":false,"text":"{\"total\":2,\"lessons\":[{\"id\":\"l4\",\"title\":\"Trường độ nốt và dấu lặng\",\"level\":\"Cơ bản\",\"topic\":\"Nhịp\",\"difficulty\":1,\"stage\":\"Nhịp, trường độ và dấu hóa\",\"summary\":\"Quan hệ giữa nốt tròn, trắng, đen, móc đơn và móc kép.\"},{\"id\":\"l5\",\"title\":\"Số chỉ nhịp 2/4, 3/4, 4/4\",\"level\":\"Cơ bản\",\"topic\":\"Nhịp\",\"difficulty\":2,\"stage\":\"Nhịp, trường độ và dấu hóa\",\"summary\":\"Đọc số chỉ nhịp và nhấn đúng phách mạnh.\"}]}"}
+{"time":"2026-12-29T01:50:35.708Z","event":"test","ten":"ask: người dùng từ chối thì không sửa"}
+{"time":"2026-12-29T01:50:35.708Z","event":"de_xuat","tool":"update_lesson","input":{"id":"l1","summary":"Mới"},"luat_host":"ask"}
+{"time":"2026-12-29T01:50:35.708Z","event":"nguoi_dung_tra_loi","tool":"update_lesson","dong_y":false}
+{"time":"2026-12-29T01:50:35.708Z","event":"tu_choi","lop":"host","tool":"update_lesson","ly_do":"Người dùng không đồng ý chạy update_lesson."}
+{"time":"2026-12-29T01:50:35.708Z","event":"test","ten":"ask: người dùng đồng ý thì mới sửa"}
+{"time":"2026-12-29T01:50:35.708Z","event":"de_xuat","tool":"update_lesson","input":{"id":"l1","summary":"Mới"},"luat_host":"ask"}
+{"time":"2026-12-29T01:50:35.708Z","event":"nguoi_dung_tra_loi","tool":"update_lesson","dong_y":true}
+{"time":"2026-12-29T01:50:35.712Z","event":"ket_qua","tool":"update_lesson","is_error":false,"text":"{\"da_sua\":\"l1\",\"summary\":\"Mới\"}"}
+{"time":"2026-12-29T01:50:35.712Z","event":"test","ten":"deny: delete_lesson bị host chặn, không hỏi"}
+{"time":"2026-12-29T01:50:35.712Z","event":"de_xuat","tool":"delete_lesson","input":{"id":"l1"},"luat_host":"deny"}
+{"time":"2026-12-29T01:50:35.712Z","event":"tu_choi","lop":"host","tool":"delete_lesson","ly_do":"Luật của host không cho chạy delete_lesson."}
+{"time":"2026-12-29T01:50:35.713Z","event":"test","ten":"mặc định deny: tool không có trong luật bị host chặn"}
+{"time":"2026-12-29T01:50:35.713Z","event":"de_xuat","tool":"drop_all","input":{},"luat_host":"deny"}
+{"time":"2026-12-29T01:50:35.713Z","event":"tu_choi","lop":"host","tool":"drop_all","ly_do":"Luật của host không cho chạy drop_all."}
+{"time":"2026-12-29T01:50:35.713Z","event":"test","ten":"server chặn token chỉ đọc xóa bài, kể cả khi bỏ qua host"}
+{"time":"2026-12-29T01:50:35.713Z","event":"de_xuat","tool":"delete_lesson","input":{"id":"l1"},"luat_host":"bỏ qua (test lớp server)"}
+{"time":"2026-12-29T01:50:35.717Z","event":"tu_choi","lop":"server","tool":"delete_lesson","ly_do":"TỪ CHỐI (server): vai trò 'chi-doc' không có quyền lessons:delete. Không gọi lại; báo người dùng liên hệ người quản lý."}
+{"time":"2026-12-29T01:50:35.717Z","event":"test","ten":"server chặn token chỉ đọc sửa bài, dù người dùng đã đồng ý ở host"}
+{"time":"2026-12-29T01:50:35.717Z","event":"de_xuat","tool":"update_lesson","input":{"id":"l2","summary":"Mới"},"luat_host":"ask"}
+{"time":"2026-12-29T01:50:35.717Z","event":"nguoi_dung_tra_loi","tool":"update_lesson","dong_y":true}
+{"time":"2026-12-29T01:50:35.720Z","event":"tu_choi","lop":"server","tool":"update_lesson","ly_do":"TỪ CHỐI (server): vai trò 'chi-doc' không có quyền lessons:write. Không gọi lại; báo người dùng liên hệ người quản lý."}
+{"time":"2026-12-29T01:50:35.721Z","event":"test","ten":"server chặn cả vai trò trợ lý xóa bài"}
+{"time":"2026-12-29T01:50:35.721Z","event":"de_xuat","tool":"delete_lesson","input":{"id":"l1"},"luat_host":"bỏ qua (test lớp server)"}
+{"time":"2026-12-29T01:50:35.725Z","event":"tu_choi","lop":"server","tool":"delete_lesson","ly_do":"TỪ CHỐI (server): vai trò 'tro-ly' không có quyền lessons:delete. Không gọi lại; báo người dùng liên hệ người quản lý."}
+{"time":"2026-12-29T01:50:35.725Z","event":"test","ten":"quyền tối thiểu: không vai trò nào có lessons:delete"}
+{"time":"2026-12-29T01:50:35.725Z","event":"test","ten":"token sai hoặc thiếu: server trả 401"}
+{"time":"2026-12-29T01:50:35.727Z","event":"test","ten":"token không xuất hiện trong trace, kể cả khi bị đưa vào tham số"}
+{"time":"2026-12-29T01:50:35.727Z","event":"de_xuat","tool":"update_lesson","input":{"id":"l3","summary":"Bearer [ĐÃ CHE] và [ĐÃ CHE]"},"luat_host":"ask"}
+{"time":"2026-12-29T01:50:35.727Z","event":"nguoi_dung_tra_loi","tool":"update_lesson","dong_y":true}
+{"time":"2026-12-29T01:50:35.731Z","event":"ket_qua","tool":"update_lesson","is_error":false,"text":"{\"da_sua\":\"l3\",\"summary\":\"Bearer [ĐÃ CHE] và [ĐÃ CHE]\"}"}
