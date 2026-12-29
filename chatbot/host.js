@@ -1,6 +1,3 @@
-// Host: nhận đề xuất từ model -> kiểm tra -> chạy tool -> trả tool_result -> ghi log.
-// Chạy: node host.js                 hai câu mẫu để lấy log nộp bài
-//       node host.js "câu hỏi khác"  một câu tự chọn
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
@@ -20,8 +17,8 @@ export function handleToolUse(kho, { id, name, input }) {
     return { ...r, content: JSON.stringify(FUNCTIONS[name](kho, input)) };
   } catch (e) {
     if (e instanceof ToolError) return { ...r, content: e.message, is_error: true };
-    console.error('LỖI NỘI BỘ:', e); // không đưa chi tiết nội bộ cho model
-    return { ...r, content: 'Lỗi hệ thống khi tra kho bài giảng. Báo người dùng thử lại sau.', is_error: true };
+    console.error('LỖI NỘI BỘ:', e); 
+    return { ...r, content: 'Lỗi khi tra kho bài giảng. Vui lòng dùng thử lại sau.', is_error: true };
   }
 }
 
