@@ -1,5 +1,5 @@
 // Đọc kho bài giảng của website. Có API_URL trong docs/index.html thì lấy dữ liệu thật từ Google Sheet,
-// chưa có thì dùng nội dung mẫu SEED, giống cách website đang chạy.
+
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
