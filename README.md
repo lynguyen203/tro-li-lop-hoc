@@ -26,6 +26,15 @@ Mục **Học phí** đang ẩn vì dữ liệu học sinh không được đưa
 
 Khi sửa `Code.gs`: **Triển khai > Quản lý các tùy chọn triển khai > Chỉnh sửa > Phiên bản mới** để giữ nguyên URL.
 
+### Bật trợ lý tra cứu cho giáo viên
+Làm sau khi đã xong mục 2. API key có tính phí, lấy ở Claude Console.
+1. **Cài đặt dự án > Thuộc tính tập lệnh**: thêm `ANTHROPIC_API_KEY`. **Không** ghi key vào `Code.gs`, `docs/` hay repo.
+2. Chọn hàm `setup`, bấm **Chạy**, cấp thêm quyền kết nối dịch vụ bên ngoài. Nhật ký phải báo "Trợ lý tra cứu: đã có API key."
+3. Triển khai **Phiên bản mới** để giữ nguyên URL.
+4. Mở website, bấm **Trợ lý tra cứu** ở cuối trang, đăng nhập giáo viên rồi hỏi.
+
+Trợ lý chỉ đọc bài giảng và lộ trình; dữ liệu đăng ký, học viên, tiến độ không được gửi cho model. Giới hạn 60 câu hỏi mỗi giờ (`CHAT_MAX`).
+
 ## 3. Gắn tên miền
 1. **Settings > Pages > Custom domain**: nhập tên miền, bấm **Save**. Làm bước này trước khi sửa DNS.
 2. Tại nơi mua tên miền, thêm các bản ghi DNS:

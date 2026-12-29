@@ -108,6 +108,10 @@ form.ed{display:grid;gap:14px}
 .wk{border-top:2px solid var(--ink);padding-top:14px;margin-top:26px}
 .ls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 .ls p{font-size:15px;color:var(--mute)}.ls .off{text-decoration:line-through}.ls .full label{max-width:300px;flex:1 1 200px}
+.chat{max-width:820px;display:grid;gap:20px}#tl-log{display:grid;gap:14px}
+.me,.ai{padding:12px 16px;border-radius:8px;white-space:pre-line;overflow-wrap:anywhere}.me{background:var(--felt);color:#fff;justify-self:end;max-width:85%}.ai{border:1px solid var(--line);max-width:95%}
+.ai .row{margin-top:12px;white-space:normal}.ai button{font-size:15px;text-align:left}#tl-form{display:grid;gap:12px}
+nav a[hidden]{display:none}
 footer{background:#150d0f;color:#e6dadc}footer .wrap{padding-block:24px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 footer a{color:#fff}
 @media(max-width:820px){.hero .wrap,.charts,.res,.stage{grid-template-columns:minmax(0,1fr)}.doors{grid-template-columns:1fr 1fr}.doors a,.doors a+a{padding:18px 12px 18px 0;border:0}.filters,.filters.f3{grid-template-columns:1fr 1fr}.filters>:first-child{grid-column:1/-1}.item{grid-template-columns:minmax(0,1fr) auto}.item>:first-child{grid-column:1/-1}.item .lv{display:none}}
@@ -115,7 +119,7 @@ footer a{color:#fff}
 @media(max-width:560px){.ls{grid-template-columns:minmax(0,1fr)}.kpi{gap:12px}.reg{grid-template-columns:minmax(0,1fr)}.adm{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header><div class="wrap"><a class="brand" href="#home">Lớp học piano</a><nav aria-label="Chính">
-<a href="#bai-giang">Bài giảng</a><a href="#lo-trinh">Lộ trình</a><a href="#sheet-nhac">Sheet nhạc</a><a href="#thong-ke">Thống kê</a><a href="#kiem-tra">Test trình độ</a><a href="#dang-ky">Đăng ký học</a><a href="#lich-hoc">Nghỉ, đổi lịch</a><a href="#hoc-phi">Học phí</a></nav></div></header>
+<a href="#bai-giang">Bài giảng</a><a href="#lo-trinh">Lộ trình</a><a href="#sheet-nhac">Sheet nhạc</a><a href="#thong-ke">Thống kê</a><a href="#kiem-tra">Test trình độ</a><a href="#dang-ky">Đăng ký học</a><a href="#lich-hoc">Nghỉ, đổi lịch</a><a href="#hoc-phi">Học phí</a><a href="#tro-ly" id="nav-tl" hidden>Trợ lý</a></nav></div></header>
 <div id="demo" hidden><div class="wrap"><p>Bản xem thử với nội dung mẫu. Dữ liệu chỉ lưu trên trình duyệt này và form đăng ký chưa gửi mail.</p></div></div>
 <main>
 <section id="home">
@@ -151,9 +155,13 @@ footer a{color:#fff}
  <form class="reg" id="hp-form"><label><span>Tháng *</span><select id="hp-thang" required></select></label><label><span>Mã phụ huynh (Mã PH) *</span><input id="hp-ph" required maxlength="20" placeholder="Ví dụ: PH_01" autocomplete="off"></label>
  <div class="full row"><button class="pri">Xem học phí</button></div></form>
  <div id="hp-kq" role="status" style="margin-top:24px;max-width:820px"></div></section>
+<section id="tro-ly" class="wrap" hidden><div class="head"><h2>Trợ lý tra cứu bài giảng</h2><p>Dành cho giáo viên. Trợ lý chỉ đọc kho bài giảng, không xem được thông tin học viên. Câu trả lời do AI soạn, hãy mở bài để kiểm tra lại.</p></div>
+ <div class="msg" id="tl-off"></div>
+ <div id="tl-box" class="chat" hidden><div id="tl-log" role="log" aria-live="polite" aria-label="Hội thoại"></div>
+ <form id="tl-form"><label><span>Câu hỏi</span><textarea id="tl-q" rows="2" maxlength="1000" required placeholder="Ví dụ: Có bài nào về hợp âm ở trình độ Trung cấp?"></textarea></label><div class="row"><button class="pri" id="tl-send">Gửi</button><button type="button" id="tl-new">Hội thoại mới</button></div></form></div></section>
 <section id="quan-tri" class="wrap" hidden><div class="head"><h2>Quản trị</h2></div><div id="admin"></div></section>
 </main>
-<footer><div class="wrap"><span>Lớp học piano</span><a href="#quan-tri">Dành cho giáo viên</a></div></footer>
+<footer><div class="wrap"><span>Lớp học piano</span><span class="row" style="gap:8px 24px"><a href="#tro-ly">Trợ lý tra cứu</a><a href="#quan-tri">Dành cho giáo viên</a></span></div></footer>
 <dialog id="dlg" aria-label="Chi tiết"></dialog>
 <script>
 /* Nội dung mẫu: giáo viên cần rà soát trước khi dùng thật. */
@@ -424,9 +432,9 @@ function mark(el){const l=el.dataset.mark,s=stu,id=s+'_'+l,isDate=el.type==='dat
       else{const{item}=await api('save',{kind:'progress',item:{id,student:s,lesson:l,status,date}}),i=db.progress.findIndex(p=>p.id===id);i<0?db.progress.push(item):db.progress[i]=item}}catch(x){err='Chưa lưu được: '+x.message}
     if(tab!=='students'||stu!==s)return;const f=document.activeElement?.id,y=scrollY;admin();scrollTo(0,y);if(f)$(f)?.focus({preventScroll:true});say(err||'Đã lưu')})}
 
-async function admin(){const A=$('admin');
+async function admin(){const A=$('admin');troLy();
   if(!token){A.innerHTML=`<form id="login" class="ed" style="max-width:380px">${live?'<label><span>Mật khẩu giáo viên</span><input type="password" id="pw" required autocomplete="current-password"></label>':'<p>Bản xem thử không cần mật khẩu. Thay đổi chỉ lưu trên trình duyệt này.</p>'}<div><button class="pri">Vào quản trị</button></div><div class="msg" id="lm" role="status"></div></form>`;
-    $('login').onsubmit=async e=>{e.preventDefault();$('lm').textContent='Đang kiểm tra…';try{token=(await api('login',{password:$('pw')?.value})).token;await priv();admin()}catch(x){token='';$('lm').textContent=x.message}};return}
+    $('login').onsubmit=async e=>{e.preventDefault();$('lm').textContent='Đang kiểm tra…';try{token=(await api('login',{password:$('pw')?.value})).token;await priv();admin();if(veTroLy){veTroLy=false;nav('tro-ly')}}catch(x){token='';$('lm').textContent=x.message}};return}
   if(tab==='students'){A.innerHTML=tabsBar()+(db.students.some(x=>x.id===stu)?oneStudent():allStudents());if($('stsort'))$('stsort').value=sort;return}
   const K=KINDS[tab],a=[...(db[tab]||[])];tab==='lessons'?a.sort(stageOrder):tab==='stages'?a.sort(by('order')):tab==='regs'&&a.sort((x,y)=>String(y.created).localeCompare(x.created));
   const empty=live&&!db.lessons.length&&!db.sheets.length&&!db.stages.length&&!db.questions.length;
@@ -437,6 +445,24 @@ function edit(id,pre={}){const K=KINDS[tab],kind=tab,x=db[kind].find(i=>i.id===i
   K.f.forEach(([k])=>{const e=$('e-'+k);if(e.tagName==='SELECT'&&x[k]!=null)e.value=x[k]});
   $('ed').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.pri');b.disabled=true;$('em').textContent='Đang lưu…';
     try{const r=await api('save',{kind,item:{...x,...Object.fromEntries(new FormData(e.target))}}),i=db[kind].findIndex(y=>y.id===r.item.id);i<0?db[kind].push(r.item):db[kind][i]=r.item;dlg.close();draw()}catch(z){$('em').textContent='Chưa lưu được: '+z.message;b.disabled=false}}}
+
+/* ---------- Trợ lý tra cứu cho giáo viên ---------- */
+/* Trang này chỉ gửi câu hỏi tới Apps Script. API key nằm trong Script Properties, KHÔNG ghi key vào file này. */
+let hoi=[],dangHoi=false,veTroLy=false;
+const GOI_Y=['Có bài nào về hợp âm ở trình độ Trung cấp?','Các bài độ khó 1 cho người mới bắt đầu','Bài Quãng dạy những gì?'];
+function troLy(){$('nav-tl').hidden=!token;const ok=live&&token;$('tl-box').hidden=!ok;$('tl-off').hidden=!!ok;
+  if(!ok){$('tl-off').innerHTML=live?'Đăng nhập giáo viên để dùng trợ lý.\n<a href="#quan-tri" data-tl-login>Đăng nhập</a>':'Trợ lý chưa hoạt động trong bản xem thử, vì website chưa nối với Apps Script.';return}
+  $('tl-log').innerHTML=hoi.map(m=>m.role==='user'?`<div class="me">${esc(m.text)}</div>`:`<div class="ai">${esc(m.text)}${m.lessons?.length?`<div class="row">${m.lessons.map(l=>`<button data-lesson="${esc(l.id)}">Mở bài: ${esc(l.title)}</button>`).join('')}</div>`:''}</div>`).join('')
+    +(dangHoi?'<div class="ai mute">Đang tra cứu…</div>':'')+(hoi.length?'':`<div class="row">${GOI_Y.map(g=>`<button data-goiy="${esc(g)}">${esc(g)}</button>`).join('')}</div>`);
+  $('tl-send').disabled=$('tl-new').disabled=dangHoi}
+async function guiHoi(q){q=q.trim();if(!q||dangHoi)return;hoi=hoi.filter(m=>!m.loi);hoi.push({role:'user',text:q});dangHoi=true;$('tl-q').value='';troLy();$('tl-form').scrollIntoView({block:'nearest'});
+  let r;try{r=await api('chat',{messages:hoi.map(({role,text})=>({role,text}))});dangHoi=false;hoi.push({role:'assistant',text:r.text,lessons:(r.lessons||[]).filter(l=>db.lessons.some(x=>x.id===l.id)).slice(0,8)})}
+  catch(x){dangHoi=false;hoi.pop();hoi.push({role:'assistant',loi:1,text:'Chưa trả lời được: '+((x instanceof TypeError||x instanceof SyntaxError)?'không kết nối được máy chủ.':x.message)+'\nCâu hỏi vẫn còn trong ô nhập, bạn có thể gửi lại.'});if(!$('tl-q').value)$('tl-q').value=q}
+  troLy();$('tl-form').scrollIntoView({block:'nearest'})}
+$('tl-form').onsubmit=e=>{e.preventDefault();guiHoi($('tl-q').value)};
+$('tl-q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();guiHoi(e.target.value)}};
+$('tl-new').onclick=()=>{hoi=[];troLy();$('tl-q').focus()};
+$('tro-ly').addEventListener('click',e=>{const g=e.target.closest('[data-goiy]');if(g)guiHoi(g.dataset.goiy);if(e.target.closest('[data-tl-login]'))veTroLy=true});
 
 /* ---------- Điều hướng, sự kiện ---------- */
 function topics(){const v=$('lt').value;$('lt').innerHTML=opts([...new Set(db.lessons.map(l=>l.topic))],'Tất cả');$('lt').value=v;if(!$('lt').value)$('lt').value=''}
