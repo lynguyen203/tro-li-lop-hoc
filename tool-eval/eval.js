@@ -16,7 +16,7 @@ const SYSTEM = 'Bạn là trợ lý quản lý kho bài giảng piano. Dùng too
 // Lấy định nghĩa tool từ chính MCP server của T03, để đo đúng thứ model nhìn thấy
 const token = randomBytes(24).toString('base64url');
 const sv = await chayHttp({ tokens: { [token]: 'tro-ly' } });
-const host = await taoHost({ url: sv.url, token, quyen, trace: () => {}, che: x => x, hoi: async () => false });
+const host = await taoHost({ url: sv.url, token, quyen, cheDo: 'kiem-thu', trace: () => {}, che: x => x, hoi: async () => false });
 const tools = host.tools.map(t => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
 await host.dong(); sv.dong();
 

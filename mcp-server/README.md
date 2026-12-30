@@ -57,7 +57,20 @@ Quyền do host và server quyết định, không phải model. Cấu hình: [`
 - **Token**: tạo ngẫu nhiên mỗi lần chạy, chỉ nằm trong bộ nhớ, bị che trong trace và trong kết quả gửi cho model.
 - **Dữ liệu**: sửa và xóa trên bản sao trong bộ nhớ, không đụng tới website.
 
-    npm test       # test quyền, không cần API key
-    npm start      # model thật, cần ANTHROPIC_API_KEY, có hỏi y/N
+### Chế độ quyền
+
+Mỗi công việc dùng một chế độ, chỉ có tool và quyền mà việc đó cần. Không nêu chế độ thì dùng `tra-cuu`.
+
+| Chế độ | Tool model thấy | Vai trò của token | Gặp luật `ask` |
+|---|---|---|---|
+| `tra-cuu` (mặc định) | `search_lessons` | `chi-doc` | Từ chối, không hỏi |
+| `bien-tap` | `search_lessons`, `update_lesson` | `tro-ly` | Hỏi người dùng |
+| `kiem-thu` | Cả ba tool | `tro-ly` | Hỏi người dùng. Chỉ để đo và thử việc từ chối; xóa vẫn bị chặn |
+
+[`che-do.js`](che-do.js) kiểm tra `quyen.json` mỗi lần chạy: chế độ nào thừa quyền, thiếu quyền hoặc đưa tool bị cấm cho model thì dừng và báo lỗi.
+
+    npm test                              # test quyền, không cần API key
+    npm start                             # model thật, cần ANTHROPIC_API_KEY
+    npm start -- --che-do bien-tap        # cho phép sửa, có hỏi y/N
 
 Trace nằm trong `logs/`.

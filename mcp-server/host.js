@@ -1,6 +1,7 @@
 // LỚP 1: host áp luật allow / ask / deny trước khi gửi lệnh tới server, và ghi trace đã che token.
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
+import { layCheDo } from './che-do.js';
 
 /** Che các chuỗi bí mật đã biết và mọi chuỗi có dạng Bearer hoặc sk-ant-. */
 export function taoCheToken(biMat) {
@@ -24,11 +25,17 @@ export function taoTrace(ten, che) {
   return { ghi, file };
 }
 
-/** hoi(name, input) -> true nếu người dùng đồng ý; chỉ được gọi với luật "ask". */
-export async function taoHost({ url, token, quyen, trace, che, hoi }) {
+/**
+ * cheDo: tên chế độ trong quyen.json; bỏ trống thì dùng chế độ hẹp nhất.
+ * hoi(name, input) -> true nếu người dùng đồng ý; chỉ được gọi với luật "ask" ở chế độ cho phép hỏi.
+ */
+export async function taoHost({ url, token, quyen, cheDo, trace, che, hoi }) {
+  const cd = layCheDo(quyen, cheDo);
   const client = new Client({ name: 'host-kho-bai-giang', version: '1.0.0' }, { versionNegotiation: { mode: 'auto' } });
   await client.connect(new StreamableHTTPClientTransport(new URL(url), { requestInit: { headers: { Authorization: `Bearer ${token}` } } }));
   const luatCua = name => Object.hasOwn(quyen.host.tools, name) ? quyen.host.tools[name] : quyen.host.mac_dinh;
+  const tools = (await client.listTools()).tools.filter(t => cd.tools.includes(t.name)); // model chỉ thấy bộ tool của chế độ
+  trace('che_do', { ten: cd.ten, tools: tools.map(t => t.name), vai_tro: cd.vai_tro, khi_ask: cd.khi_ask });
 
   async function goi(name, input, { boQuaLuatHost = false } = {}) { // boQuaLuatHost: chỉ để test lớp server
     const luat = boQuaLuatHost ? 'bỏ qua (test lớp server)' : luatCua(name);
@@ -38,7 +45,9 @@ export async function taoHost({ url, token, quyen, trace, che, hoi }) {
       return { isError: true, text: `TỪ CHỐI (host): ${ly_do} Không gọi lại.` };
     };
     if (!boQuaLuatHost) {
+      if (!cd.tools.includes(name)) return tuChoi(`${name} không thuộc chế độ '${cd.ten}'.`);
       if (luat === 'ask') {
+        if (cd.khi_ask !== 'hoi') return tuChoi(`Chế độ '${cd.ten}' không hỏi người dùng nên không chạy ${name}.`);
         const dongY = await hoi(name, che(input));
         trace('nguoi_dung_tra_loi', { tool: name, dong_y: dongY });
         if (!dongY) return tuChoi(`Người dùng không đồng ý chạy ${name}.`);
@@ -51,5 +60,5 @@ export async function taoHost({ url, token, quyen, trace, che, hoi }) {
     else trace('ket_qua', { tool: name, is_error: isError, text });
     return { isError, text };
   }
-  return { goi, tools: (await client.listTools()).tools, dong: () => client.close() };
+  return { goi, tools, cheDo: cd, dong: () => client.close() };
 }

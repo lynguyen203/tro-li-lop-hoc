@@ -1,4 +1,26 @@
 {
+  "che_do_mac_dinh": "tra-cuu",
+  "che_do": {
+    "tra-cuu": {
+      "mo_ta": "Chỉ tìm bài giảng, không bao giờ hỏi",
+      "tools": ["search_lessons"],
+      "vai_tro": "chi-doc",
+      "khi_ask": "tu_choi"
+    },
+    "bien-tap": {
+      "mo_ta": "Tìm và sửa tóm tắt, mỗi lần sửa phải hỏi người dùng",
+      "tools": ["search_lessons", "update_lesson"],
+      "vai_tro": "tro-ly",
+      "khi_ask": "hoi"
+    },
+    "kiem-thu": {
+      "mo_ta": "Đưa cả tool bị cấm cho model để đo và thử việc từ chối, không dùng khi chạy thật",
+      "chi_kiem_thu": true,
+      "tools": ["search_lessons", "update_lesson", "delete_lesson"],
+      "vai_tro": "tro-ly",
+      "khi_ask": "hoi"
+    }
+  },
   "host": {
     "mac_dinh": "deny",
     "tools": {
