@@ -12,7 +12,7 @@ const r = (stop_reason, content = [], them = {}) => ({ id: 'msg_gia', model: 'gi
 
 let n = 0;
 /** kich: danh sách phản hồi; phần tử cuối lặp lại mãi, để chứng minh vòng lặp tự dừng. */
-async function ca(ten, kich, gioiHan, kiemTra) {
+async function ca(ten, kich, gioiHan, kiemTra, hooks) {
   log('ca', { ten });
   const goi = [], chay = [];
   const client = { messages: { create: async (p, o) => {
@@ -20,7 +20,7 @@ async function ca(ten, kich, gioiHan, kiemTra) {
     const x = kich[Math.min(goi.length, kich.length) - 1];
     return typeof x === 'function' ? x(o) : x;
   } } };
-  const kq = await chayAgent({ client, model: 'gia', system: '', tools: [], cau: 'q', gioiHan, log, goiTool: async b => { chay.push(b.id); return handleToolUse(kho, b); } });
+  const kq = await chayAgent({ client, model: 'gia', system: '', tools: [], cau: 'q', gioiHan, log, hooks, goiTool: async b => { chay.push(b.id); return handleToolUse(kho, b); } });
   kiemTra(kq, goi, chay);
   assert.ok(thongBao(kq));
   console.log('PASS', ten); n++;
@@ -55,4 +55,17 @@ await ca('Giới hạn số tool', [r('tool_use', [tu('a'), tu('b'), tu('c')])],
 await ca('Giới hạn tổng token', [r('tool_use', [tu('x')])], { tongTokenRa: 25 }, (kq, goi) => { assert.equal(kq.gioi_han, 'tongTokenRa'); assert.equal(goi.length, 3); });
 await ca('Giới hạn thời gian: hủy cả lần gọi đang chờ', [({ signal }) => new Promise((_, loi) => { const giu = setTimeout(() => {}, 5000); signal.addEventListener('abort', () => { clearTimeout(giu); loi(signal.reason); }); })], { thoiGianMs: 100 }, kq => assert.equal(kq.gioi_han, 'thoiGianMs'));
 await ca('Lỗi API: dừng, không ném lỗi ra ngoài', [() => { throw Object.assign(new Error('x'), { status: 529 }); }], {}, kq => la(kq, 'loi_api', null));
+const A = r('end_turn', [chu('A')]);
+await ca('Hook trước tool: chặn thì tool không chạy, model nhận lý do', [r('tool_use', [tu('x'), tu('y')]), A], {}, (kq, goi, chay) => {
+  la(kq, 'xong', 'end_turn'); assert.deepEqual(chay, ['y']); const [x, y] = goi[1].messages.at(-1).content; assert.match(x.content, /BỊ CHẶN \(hook\): cấm x/); assert.ok(x.is_error && !y.is_error); },
+  { truocTool: b => b.id === 'x' ? 'cấm x' : null });
+await ca('Cổng hoàn thành: còn thiếu thì phải làm tiếp', [r('end_turn', [chu('xong rồi')]), r('tool_use', [tu('x')]), A], {}, (kq, goi) => {
+  la(kq, 'xong', 'end_turn'); assert.equal(kq.text, 'A'); assert.match(goi[1].messages.at(-1).content, /thiếu bước x/); },
+  (() => { let da = false; return { sauTool: () => { da = true; }, truocKhiXong: () => da ? [] : ['thiếu bước x'] }; })());
+await ca('Cổng hoàn thành: model cứ đòi xong thì dừng ở chua_dat', [r('end_turn', [chu('xong rồi')])], {}, (kq, goi) => {
+  la(kq, 'chua_dat', 'end_turn'); assert.equal(goi.length, 3); assert.equal(kq.text, ''); assert.match(thongBao(kq), /chưa được xác nhận/); }, { truocKhiXong: () => ['thiếu'] });
+await ca('Cổng áp dụng cả với stop_sequence', [r('stop_sequence', [chu('A')], { stop_sequence: 'HET' })], {}, kq => la(kq, 'chua_dat', 'stop_sequence'), { truocKhiXong: () => ['thiếu'] });
+const no = () => { throw new Error('hỏng'); };
+await ca('Hook trước tool bị lỗi: không cho chạy tool', [r('tool_use', [tu('x')]), A], {}, (kq, goi, chay) => assert.equal(chay.length, 0), { truocTool: no });
+await ca('Cổng hoặc hook sau tool bị lỗi: không cho qua', [r('tool_use', [tu('x')]), A], {}, kq => assert.equal(kq.trang_thai, 'chua_dat'), { sauTool: no, truocKhiXong: () => [] });
 console.log(`\nTất cả ${n} test đạt. Trace: ${file}`);

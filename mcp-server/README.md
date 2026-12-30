@@ -69,7 +69,20 @@ Mỗi công việc dùng một chế độ, chỉ có tool và quyền mà việ
 
 [`che-do.js`](che-do.js) kiểm tra `quyen.json` mỗi lần chạy: chế độ nào thừa quyền, thiếu quyền hoặc đưa tool bị cấm cho model thì dừng và báo lỗi.
 
-    npm test                              # test quyền, không cần API key
+### Luật luôn phải theo
+
+[`luat-bat-buoc.js`](luat-bat-buoc.js) kiểm tra bằng code qua hook của vòng lặp. Model không bỏ qua được, dù có làm theo lời dặn trong prompt hay không.
+
+| Luật | Kiểm tra lúc | Không đạt thì |
+|---|---|---|
+| L1. Không đoán mã bài khi sửa, xóa | Trước khi chạy tool | Chặn, tool không chạy |
+| L2. Sửa xong phải tra lại và thấy tóm tắt mới | Cổng hoàn thành | Phải làm tiếp |
+| L3. Lệnh không thành công thì phải nói rõ là chưa làm được | Cổng hoàn thành | Phải trả lời lại |
+| L4. Không nêu mã bài không có trong kết quả tra cứu | Cổng hoàn thành | Phải trả lời lại |
+
+Qua cổng thì mới có trạng thái `xong`. Sau 2 lần làm bổ sung vẫn thiếu thì kết thúc là `chua_dat` kèm danh sách việc còn thiếu. Hook bị lỗi cũng tính là không đạt.
+
+    npm test                              # test quyền và luật bắt buộc, không cần API key
     npm start                             # model thật, cần ANTHROPIC_API_KEY
     npm start -- --che-do bien-tap        # cho phép sửa, có hỏi y/N
 

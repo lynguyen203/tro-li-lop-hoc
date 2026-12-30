@@ -7,9 +7,10 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node test.js && node test-nhieu-lan.js",
+    "test": "node test.js && node test-nhieu-lan.js && node test-phan-loai.js",
     "start": "node eval.js",
-    "nhieu-lan": "node eval-nhieu-lan.js"
+    "nhieu-lan": "node eval-nhieu-lan.js",
+    "phan-loai": "node phan-loai-loi.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

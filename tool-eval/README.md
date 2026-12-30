@@ -36,6 +36,10 @@ Bộ chấm ([`cham-nhiem-vu.js`](cham-nhiem-vu.js)) là code, không nhờ mode
 
 Lỗi API làm dừng cả lượt đo, không bị tính thành agent làm sai.
 
+## 3. Phân loại lỗi từ lần chạy thật
+
+`npm run phan-loai` đọc trace trong `chatbot/logs`, `agent-loop/logs`, `mcp-server/logs` và `ket-qua/`, bỏ qua trace từ model giả, rồi xếp lỗi theo nhóm vào [`ket-qua/phan-loai-loi.md`](ket-qua/phan-loai-loi.md). Mỗi lỗi có link tới đúng dòng trace.
+
 ## Chạy
 
     npm install
@@ -43,5 +47,6 @@ Lỗi API làm dừng cả lượt đo, không bị tính thành agent làm sai.
     npm start                               # đo 1: chọn đúng tool, cần ANTHROPIC_API_KEY
     npm run nhieu-lan                       # đo 2: 10 nhiệm vụ x 5 lần, k = 3
     npm run nhieu-lan -- --lan 10 --k 5
+    npm run phan-loai                       # gom lỗi từ các lần chạy thật
 
 Kết quả lưu trong `ket-qua/`.

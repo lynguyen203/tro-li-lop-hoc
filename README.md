@@ -14,6 +14,26 @@ Website quản lý bài giảng nhạc lý, lộ trình học, sheet nhạc, th�
 
 Bốn thư mục cuối cần Node.js 20 trở lên. Chạy `npm install` một lần ở thư mục gốc, rồi `npm test` để thử tất cả.
 
+## Mức tự chủ của agent
+
+Thang dùng ở đây: **L0** chỉ gợi ý; **L1** làm từng bước theo lệnh; **L2** tự chọn các bước trong phạm vi được phép, việc quan trọng phải xin duyệt; **L3** tự làm trọn việc, người xem lại sau; **L4** tự chạy nền.
+
+| Phần | Mức | Vì sao dừng ở mức này |
+|---|---|---|
+| Trợ lý tra cứu (`chatbot/`, website) | L2, chỉ đọc | Tự chọn cách tìm và tìm lại khi sai; không có quyền ghi nên không cần duyệt |
+| Agent quản lý kho (`mcp-server/`) | L2 | Tự tra và đề xuất sửa; mỗi lần sửa phải có người đồng ý, xóa bị cấm |
+| Rà soát nhiều bước (`agent-loop/`) | L2, chỉ đọc | Tự lập kế hoạch và làm tiếp khi bị ngắt; người chủ động chạy, không chạy nền |
+
+Chưa nâng lên L3 hoặc L4 vì chưa có đủ số liệu đo với model thật, và nội dung bài giảng cần giáo viên chịu trách nhiệm.
+
+### Vì sao dùng agent thay cho quy trình cố định
+
+- **Câu hỏi không theo mẫu.** Giáo viên hỏi tự do, có khi gộp nhiều điều kiện hoặc cần nhiều bước, nên không liệt kê trước được mọi nhánh.
+- **Số bước phụ thuộc kết quả trước đó.** Trong [log chạy thật](chatbot/logs/20261228141923_tra_loi.jsonl), chủ đề "Hòa thanh" không có trong kho; agent đọc lỗi, chọn "Hòa âm" và tìm lại. Quy trình cố định sẽ dừng ở lỗi, trừ khi đã viết sẵn nhánh cho từng tên gọi.
+- **Sửa bài theo tên** cần tra mã, sửa, rồi kiểm tra lại; bước nào cần làm tùy vào câu yêu cầu.
+
+Việc đã biết trước các bước thì **không** dùng agent: lọc bài theo trình độ, chủ đề, độ khó trên website; tính tiến độ; kiểm tra quyền; chấm điểm. Những phần này là code thường, rẻ hơn và luôn cho cùng kết quả.
+
 Không đưa mật khẩu hay thông tin học viên vào repo này. Mật khẩu nằm trong Script Properties, thông tin học viên nằm trong Google Sheet.
 
 Mục **Học phí** đang ẩn vì dữ liệu học sinh không được đưa vào repo công khai.

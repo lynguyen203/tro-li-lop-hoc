@@ -33,6 +33,10 @@ Token được kiểm tra trước mỗi lần gọi, nên lần gọi cuối c�
 
 `chatbot` và `mcp-server` dùng chung vòng lặp này.
 
+### Hook và cổng hoàn thành
+
+`chayAgent` nhận `hooks` để ép luật bằng code: `truocTool` chặn tool, `sauTool` ghi nhận kết quả, `truocKhiXong` là cổng hoàn thành. Còn thiếu việc thì model phải làm tiếp, tối đa 2 lần, rồi kết thúc là `chua_dat`. Ví dụ dùng: [`../mcp-server/luat-bat-buoc.js`](../mcp-server/luat-bat-buoc.js).
+
 ## Lưu kế hoạch và tiến độ
 
 [`agent.js`](agent.js) chia mục tiêu thành các bước và ghi tiến độ ra file ([`trang-thai.js`](trang-thai.js)). Bị tắt giữa chừng thì tiến trình mới đọc file rồi làm tiếp.
@@ -45,6 +49,14 @@ Token được kiểm tra trước mỗi lần gọi, nên lần gọi cuối c�
 
 Mỗi lúc chỉ chạy một tiến trình trên cùng một file trạng thái.
 
+## Trợ lý phụ
+
+[`tro-ly-phu.js`](tro-ly-phu.js): agent chính giao việc đọc toàn văn bài giảng cho trợ lý phụ qua tool `ra_soat_noi_dung`.
+
+- **Cách ly:** trợ lý phụ có hội thoại riêng, tự đọc toàn văn. Agent chính chỉ nhận mã bài, tên bài và câu trích ngắn.
+- **Kiểm chứng bằng code:** phải đọc đủ mọi bài được giao, mã bài phải đúng, câu trích phải có nguyên văn trong bài. Sai thì trả lại; không sửa được thì agent chính nhận lỗi, không nhận kết quả.
+- **Giới hạn:** code không kiểm tra được trợ lý phụ có bỏ sót bài phù hợp hay không.
+
 ## Chạy
 
     npm install
@@ -53,5 +65,6 @@ Mỗi lúc chỉ chạy một tiến trình trên cùng một file trạng thái
     npm start                       # vòng lặp với model thật, cần ANTHROPIC_API_KEY
     npm run moi -- --tat-o 2        # việc nhiều bước, tự tắt giữa bước 2
     npm run tiep                    # tiến trình mới, làm tiếp tới hết
+    npm run tro-ly-phu              # giao việc cho trợ lý phụ
 
 Trace nằm trong `logs/`, kết quả việc nhiều bước trong `ket-qua.md`.
