@@ -1,4 +1,8 @@
-# Đo tỉ lệ model chọn đúng tool
+# Đo chất lượng agent
+
+Hai phép đo: chọn đúng tool (một lần mỗi câu) và làm đúng nhiệm vụ (nhiều lần, pass@k và pass^k).
+
+## 1. Chọn đúng tool
 
 Cho model đọc từng câu hỏi trong [`cau-hoi.json`](cau-hoi.json), xem lượt trả lời đầu tiên chọn tool nào, rồi so với nhãn ghi sẵn. Tool không được chạy.
 
@@ -13,8 +17,31 @@ Cho model đọc từng câu hỏi trong [`cau-hoi.json`](cau-hoi.json), xem lư
 - **Định nghĩa tool:** lấy trực tiếp từ MCP server trong `../mcp-server`.
 - **Kết quả:** mỗi lần chạy lưu một báo cáo `.md` và dữ liệu từng câu `.jsonl` trong `ket-qua/`.
 
+## 2. Làm đúng nhiệm vụ, chạy nhiều lần
+
+Model có thể trả lời khác nhau mỗi lần, nên mỗi nhiệm vụ trong [`nhiem-vu.json`](nhiem-vu.json) được chạy nhiều lần. Mỗi lần dùng server và kho dữ liệu mới.
+
+| Chỉ số | Nghĩa là | Cho biết |
+|---|---|---|
+| pass@k | Ít nhất 1 trong k lần đạt | Agent có khả năng làm được không |
+| pass^k | Cả k lần đều đạt | Agent có ổn định không |
+
+Tính từ c lần đạt trong n lần chạy: pass@k = 1 − C(n−c, k)/C(n, k); pass^k = C(c, k)/C(n, k). Con số chung là trung bình các nhiệm vụ.
+
+Bộ chấm ([`cham-nhiem-vu.js`](cham-nhiem-vu.js)) là code, không nhờ model chấm:
+
+- So kho dữ liệu trước và sau khi chạy: đúng bài được sửa, không có gì khác bị đổi.
+- Xem tool nào đã được gọi.
+- So câu trả lời với tên bài, số bài tính trực tiếp từ kho, hoặc với mẫu chữ cho trước.
+
+Lỗi API làm dừng cả lượt đo, không bị tính thành agent làm sai.
+
 ## Chạy
 
     npm install
-    npm test       # thử phần chấm điểm, không cần API key
-    npm start      # đo với model thật, cần ANTHROPIC_API_KEY
+    npm test                                # không cần API key
+    npm start                               # đo 1: chọn đúng tool, cần ANTHROPIC_API_KEY
+    npm run nhieu-lan                       # đo 2: 10 nhiệm vụ x 5 lần, k = 3
+    npm run nhieu-lan -- --lan 10 --k 5
+
+Kết quả lưu trong `ket-qua/`.
