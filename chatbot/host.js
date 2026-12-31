@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import Anthropic from '@anthropic-ai/sdk';
-import { taoTrace } from '../agent-loop/trace.js';
+import { taoTrace } from '../agent-loop/chung.js';
 import { taoTriNho } from '../agent-loop/tri-nho.js';
 import { chayAgent, thongBao } from '../agent-loop/vong-lap.js';
 import { docKho } from './kho.js';

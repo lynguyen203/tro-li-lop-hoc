@@ -1,6 +1,7 @@
 // A01, AG 02: vòng lặp agent có nhiều lối thoát trong code và xử lý mọi stop_reason của Messages API.
 // Lối thoát: xong tự nhiên | hết số lượt, số tool, token, thời gian | lặp không tiến triển | chuyển cho người | lỗi có tên riêng.
 import { createHash } from 'node:crypto';
+import { ketQua, layChu } from './chung.js';
 import { NGU_CANH, daDung, donKetQuaCu, phanDau, tomTat, uocToken } from './ngu-canh.js';
 
 /** Mỗi giới hạn đều chặn cứng; chạm giới hạn nào thì dừng và báo đúng giới hạn đó. */
@@ -31,8 +32,6 @@ export const TOOL_CHUYEN_NGUOI = {
 };
 /** Các kết cục tự động chuyển cho người. Lỗi API không nằm ở đây vì chỉ cần chạy lại. */
 const CAN_NGUOI = ['vuot_gioi_han', 'khong_tien_trien', 'chua_dat', 'sai_schema', 'khong_ro', 'rong'];
-
-const chu = r => r.content.filter(b => b.type === 'text').map(b => b.text).join('').trim();
 
 /**
  * goiTool(block) -> tool_result. log(event, data) ghi trace.
@@ -119,7 +118,7 @@ export async function chayAgent({ client, model, system, tools, cau, goiTool, lo
 
     switch (r.stop_reason) {
       case 'end_turn': {
-        const text = chu(r);
+        const text = layChu(r);
         if (text) {
           const kq = await cong(r, text);
           if (kq) return kq;
@@ -132,7 +131,7 @@ export async function chayAgent({ client, model, system, tools, cau, goiTool, lo
       }
 
       case 'stop_sequence': { // dừng đúng chỗ đã yêu cầu, vẫn phải qua cổng
-        const kq = await cong(r, chu(r), { stop_sequence: r.stop_sequence });
+        const kq = await cong(r, layChu(r), { stop_sequence: r.stop_sequence });
         if (kq) return kq;
         break;
       }
@@ -148,7 +147,7 @@ export async function chayAgent({ client, model, system, tools, cau, goiTool, lo
           let chan;
           try { chan = await hooks.truocTool?.(b); } catch (e) { chan = loiHook('truocTool', e); }
           if (chan) {
-            const x = { type: 'tool_result', tool_use_id: b.id, content: `BỊ CHẶN (hook): ${chan}`, is_error: true };
+            const x = ketQua(b.id, `BỊ CHẶN (hook): ${chan}`, true);
             log('hook_chan', x);
             return x;
           }
@@ -176,12 +175,12 @@ export async function chayAgent({ client, model, system, tools, cau, goiTool, lo
         break;
 
       case 'max_tokens': // bị cắt: bỏ phản hồi (có thể chứa tool_use dở dang), gọi lại với max_tokens cao hơn
-        if (maxTokens >= G.maxTokensTran) return ket('bi_cat', r.stop_reason, chu(r));
+        if (maxTokens >= G.maxTokensTran) return ket('bi_cat', r.stop_reason, layChu(r));
         maxTokens = Math.min(maxTokens * 4, G.maxTokensTran);
         break;
 
       case 'model_context_window_exceeded': // hết cửa sổ ngữ cảnh: gọi lại cũng vô ích, không chạy tool
-        return ket('bi_cat', r.stop_reason, chu(r));
+        return ket('bi_cat', r.stop_reason, layChu(r));
 
       case 'refusal': // không dùng phần chữ đã sinh ra, không tự gọi lại
         return ket('tu_choi', r.stop_reason, '', { nhom: r.stop_details?.category ?? null });

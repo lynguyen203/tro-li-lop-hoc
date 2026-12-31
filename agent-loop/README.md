@@ -1,5 +1,17 @@
 # Agent: vòng lặp có giới hạn, chạy tiếp được
 
+| File | Việc |
+|---|---|
+| `vong-lap.js` | Vòng lặp, giới hạn, lối thoát, hook |
+| `ngu-canh.js` | Ngân sách ngữ cảnh |
+| `ke-hoach.js` | Kiểu của kế hoạch, kiểm tra `done_when` |
+| `agent.js` | Việc nhiều bước, file trạng thái, chạy tiếp |
+| `tro-ly-phu.js` | Trợ lý phụ |
+| `tri-nho.js` | Trí nhớ dài hạn |
+| `chung.js` | Phần dùng chung: kiểm tra schema, đọc ghi file, che bí mật, trace |
+| `chay.js` | Mọi lệnh chạy với model thật |
+| `test.js` | Mọi test, dùng model giả |
+
 ## Vòng lặp
 
 [`vong-lap.js`](vong-lap.js) gọi model, chạy tool, lặp lại cho tới khi có câu trả lời hoặc chạm giới hạn. Tool dùng lại `search_lessons` trong `../chatbot`.
@@ -62,7 +74,7 @@ Phần đầu (tools + system) được chép một lần khi bắt đầu, gi�
 
 ## Lưu kế hoạch và tiến độ
 
-[`agent.js`](agent.js) chia mục tiêu thành các bước và ghi tiến độ ra file ([`trang-thai.js`](trang-thai.js)). Bị tắt giữa chừng thì tiến trình mới đọc file rồi làm tiếp.
+[`agent.js`](agent.js) chia mục tiêu thành các bước và ghi tiến độ ra file. Bị tắt giữa chừng thì tiến trình mới đọc file rồi làm tiếp.
 
 1. Model lập kế hoạch qua tool `luu_ke_hoach`. Mỗi bước là dữ liệu có kiểu ([`ke-hoach.js`](ke-hoach.js)) và có `done_when` do code kiểm tra: đúng số bài, đủ tên bài, hoặc có đủ cụm chữ. Kế hoạch được ghi ra file ngay.
 2. Trước mỗi bước ghi `dang_lam`, xong thì ghi `xong` kèm kết quả.

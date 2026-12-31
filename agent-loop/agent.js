@@ -1,14 +1,33 @@
 // Agent nhiều bước, chạy tiếp được: kế hoạch có kiểu, mỗi bước là một ngữ cảnh mới và phải đạt done_when; bước hỏng thì lập lại kế hoạch.
+import { randomUUID } from 'node:crypto';
+import { docJson, ghiJson, ketQua } from './chung.js';
 import { TOOL_KE_HOACH, chuaDat, loiKeHoach, moTa } from './ke-hoach.js';
 import { chayAgent } from './vong-lap.js';
 import { handleToolUse } from '../chatbot/host.js';
 import { TOOL } from '../chatbot/tool.js';
-import { doc, luu, taoMoi } from './trang-thai.js';
 
 const SO_LAN_TOI_DA = 3; // số lần bắt đầu mỗi bước, tính cả lần bị tắt giữa chừng
 const SO_VONG_SUA = 3; // số lần được sửa kế hoạch sai trong một lượt lập
 const SO_LAN_LAP_LAI = 2; // số lần lập lại kế hoạch cho cả công việc
 const SYSTEM = 'Bạn là agent rà soát kho bài giảng của website lớp học piano. Chỉ dùng thông tin trong kết quả tool. Không có thì ghi "Chưa có thông tin". Trả lời ngắn gọn bằng tiếng Việt.';
+
+/* File trạng thái, để tiến trình khác với ngữ cảnh trống vẫn làm tiếp được:
+ * { phien_ban, ma_chay, muc_tieu, tao_luc, cap_nhat_luc, so_phien, so_buoc_da_tao, so_lan_lap_lai,
+ *   ke_hoach: [{ id, viec, done_when, trang_thai: cho | dang_lam | xong | loi, so_lan, ket_qua, ly_do, ghi }],
+ *   ghi: [{ khoa, name, input, trang_thai: dang_ghi | xong | loi, ket_qua }]   // lệnh ghi của bước, khóa = ma_chay:buoc:tool:id
+ *   lich_su: [{ luc, buoc_hong, ly_do, bo }] }   // các lần lập lại kế hoạch */
+export const taoMoi = muc_tieu => ({ phien_ban: 2, ma_chay: randomUUID(), muc_tieu, tao_luc: new Date().toISOString(), cap_nhat_luc: null, so_phien: 0, so_buoc_da_tao: 0, so_lan_lap_lai: 0, ke_hoach: [], lich_su: [] });
+export const luu = (file, tt) => { tt.cap_nhat_luc = new Date().toISOString(); ghiJson(file, tt); };
+export function doc(file) {
+  const tt = docJson(file);
+  if (tt === null) return null;
+  const hopLe = tt.phien_ban === 2 && Array.isArray(tt.lich_su) && typeof tt.muc_tieu === 'string' && Array.isArray(tt.ke_hoach) &&
+    tt.ke_hoach.every(b => b.id && b.viec && b.done_when?.loai && ['cho', 'dang_lam', 'xong', 'loi'].includes(b.trang_thai));
+  if (!hopLe) throw new Error(`File trạng thái không đúng cấu trúc (có thể do phiên bản cũ), hãy xóa file rồi tạo lại công việc: ${file}`);
+  tt.ma_chay ??= randomUUID();
+  for (const b of tt.ke_hoach) b.ghi ??= [];
+  return tt;
+}
 
 /** Toàn bộ những gì ngữ cảnh mới cần biết, dựng lại từ file. */
 export function nguCanh(tt, buoc) {
@@ -47,16 +66,15 @@ export async function lamViec({ file, mucTieu, client, model, kho, log = () => {
     const kq = await chayAgent({ ...chung, tools: [TOOL, TOOL_KE_HOACH], phaiDung: () => hongSchema > SO_VONG_SUA ? `Kế hoạch vẫn sai sau ${SO_VONG_SUA} vòng sửa` : null,
       cau: ghi ? `${cau}\n\nKhi thực hiện, các bước có thêm tool: ${ghi.tools.map(t => t.name).join(', ')}.` : cau, goiTool: async b => {
       if (b.name !== TOOL_KE_HOACH.name) return handleToolUse(kho, b);
-      const r = { type: 'tool_result', tool_use_id: b.id };
-      if (daLuu) return { ...r, content: 'Kế hoạch đã được lưu, không lưu lại.', is_error: true };
+      if (daLuu) return ketQua(b.id, 'Kế hoạch đã được lưu, không lưu lại.', true);
       const loi = loiKeHoach(b.input, kho, !!ghi);
-      if (loi.length && ++hongSchema) return { ...r, content: `Kế hoạch chưa dùng được. ${loi.join('. ')} Sửa rồi lưu lại.`, is_error: true };
+      if (loi.length && ++hongSchema) return ketQua(b.id, `Kế hoạch chưa dùng được. ${loi.join('. ')} Sửa rồi lưu lại.`, true);
       if (hong) tt.lich_su.push({ luc: new Date().toISOString(), buoc_hong: hong.id, ly_do: hong.ly_do, bo: tt.ke_hoach.filter(x => x.trang_thai !== 'xong') });
       tt.ke_hoach = [...xong, ...b.input.cac_buoc.map(x => ({ id: `b${++tt.so_buoc_da_tao}`, viec: x.viec, done_when: x.done_when, trang_thai: 'cho', so_lan: 0, ket_qua: null, ly_do: null, ghi: [] }))];
       daLuu = true;
       luu(file, tt);
       log(hong ? 'lap_lai_ke_hoach' : 'luu_ke_hoach', { ...(hong && { buoc_hong: hong.id, ly_do: hong.ly_do }), cac_buoc: tt.ke_hoach.map(({ id, viec, done_when, trang_thai }) => ({ id, viec, done_when, trang_thai })) });
-      return { ...r, content: 'Đã lưu kế hoạch.' };
+      return ketQua(b.id, 'Đã lưu kế hoạch.');
     } });
     return daLuu ? null : kq;
   }
@@ -106,9 +124,9 @@ export async function lamViec({ file, mucTieu, client, model, kho, log = () => {
     const kq = await chayAgent({ ...chung, tools: ghi ? [TOOL, ...ghi.tools] : [TOOL], cau: nguCanh(tt, b),
       goiTool: async x => {
         if (!ghi?.tools.some(t => t.name === x.name)) return handleToolUse(kho, x);
-        if (b.done_when.loai !== 'da_sua' || b.done_when.id !== x.input?.id) return { type: 'tool_result', tool_use_id: x.id, content: `Bước ${b.id} không được giao sửa bài này.`, is_error: true };
+        if (b.done_when.loai !== 'da_sua' || b.done_when.id !== x.input?.id) return ketQua(x.id, `Bước ${b.id} không được giao sửa bài này.`, true);
         const r = await goiGhi(b, x.name, x.input);
-        return { type: 'tool_result', tool_use_id: x.id, content: r.text, ...(r.isError && { is_error: true }) };
+        return ketQua(x.id, r.text, r.isError);
       },
       hooks: { truocKhiXong: async text => {
         const d = b.done_when, l = d.loai !== 'da_sua' ? chuaDat(d, text, kho) : await ghi?.docTomTat(d.id, d.tom_tat) === d.tom_tat ? null : 'đọc lại kho chưa thấy tóm tắt mới';
