@@ -4,6 +4,18 @@
 
 [`vong-lap.js`](vong-lap.js) gọi model, chạy tool, lặp lại cho tới khi có câu trả lời hoặc chạm giới hạn. Tool dùng lại `search_lessons` trong `../chatbot`.
 
+### Các lối thoát
+
+| Lối thoát | Trạng thái |
+|---|---|
+| Xong tự nhiên, qua cổng hoàn thành | `xong` |
+| Hết số lượt, số tool, token hoặc thời gian | `vuot_gioi_han` |
+| Cùng lệnh, cùng kết quả 3 lần | `khong_tien_trien` |
+| Model chủ động nhờ người qua tool `chuyen_cho_nguoi` | `chuyen_nguoi` |
+| Bị cắt, bị từ chối, lỗi API, giá trị lạ | Trạng thái riêng, xem bảng stop_reason |
+
+Khi có `chuyenNguoi`, các lối thoát chưa xong việc (trừ lỗi API, bị cắt, bị từ chối) cũng tự chuyển cho người, kèm hồ sơ: yêu cầu, lý do, các tool đã gọi.
+
 ### Giới hạn
 
 | Giới hạn | Mặc định |
@@ -33,6 +45,17 @@ Token được kiểm tra trước mỗi lần gọi, nên lần gọi cuối c�
 
 `chatbot` và `mcp-server` dùng chung vòng lặp này.
 
+### Ngân sách ngữ cảnh
+
+[`ngu-canh.js`](ngu-canh.js), mặc định 100.000 token đầu vào mỗi lần gọi:
+
+| Mức đầy | Xử lý |
+|---|---|
+| Từ 50% | Dọn kết quả tool cũ, giữ 2 lượt gần nhất. Không tốn lần gọi model |
+| Từ 75% | Tóm tắt hội thoại, giữ nguyên yêu cầu gốc và lượt tool gần nhất |
+
+Phần đầu (tools + system) được chép một lần khi bắt đầu, giống hệt ở mọi lần gọi và có đánh dấu lưu đệm. Trace ghi mã băm `phan_dau`, số token đọc từ bộ nhớ đệm `doc_dem` và mức đang chiếm `dang_chiem`. API chỉ lưu đệm khi phần đầu đủ dài (512 token với Haiku 5.5).
+
 ### Hook và cổng hoàn thành
 
 `chayAgent` nhận `hooks` để ép luật bằng code: `truocTool` chặn tool, `sauTool` ghi nhận kết quả, `truocKhiXong` là cổng hoàn thành. Còn thiếu việc thì model phải làm tiếp, tối đa 2 lần, rồi kết thúc là `chua_dat`. Ví dụ dùng: [`../mcp-server/luat-bat-buoc.js`](../mcp-server/luat-bat-buoc.js).
@@ -41,11 +64,11 @@ Token được kiểm tra trước mỗi lần gọi, nên lần gọi cuối c�
 
 [`agent.js`](agent.js) chia mục tiêu thành các bước và ghi tiến độ ra file ([`trang-thai.js`](trang-thai.js)). Bị tắt giữa chừng thì tiến trình mới đọc file rồi làm tiếp.
 
-1. Model lập kế hoạch qua tool `luu_ke_hoach`; kế hoạch được ghi ra file ngay.
+1. Model lập kế hoạch qua tool `luu_ke_hoach`. Mỗi bước là dữ liệu có kiểu ([`ke-hoach.js`](ke-hoach.js)) và có `done_when` do code kiểm tra: đúng số bài, đủ tên bài, hoặc có đủ cụm chữ. Kế hoạch được ghi ra file ngay.
 2. Trước mỗi bước ghi `dang_lam`, xong thì ghi `xong` kèm kết quả.
 3. Mỗi bước bắt đầu bằng ngữ cảnh trống. Tin nhắn đầu tiên dựng từ file: mục tiêu, kế hoạch, tiến độ, kết quả đã có.
 4. Khi chạy tiếp, bước `xong` được bỏ qua, bước `dang_lam` được làm lại. Làm lại an toàn vì tool chỉ đọc.
-5. Một bước thử tối đa 3 lần rồi đánh dấu `loi` kèm lý do.
+5. Bước không đạt `done_when`, chạm giới hạn, hoặc bị tắt giữa chừng 3 lần thì tính là hỏng. Agent lập lại phần chưa xong, giữ các bước đã xong, tối đa 2 lần; vẫn hỏng thì dừng và chuyển cho người.
 
 Mỗi lúc chỉ chạy một tiến trình trên cùng một file trạng thái.
 

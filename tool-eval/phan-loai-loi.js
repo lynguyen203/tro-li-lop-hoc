@@ -12,7 +12,7 @@ export const NHOM = {
   sai_tool: { ben: 'agent', ten: 'Chọn sai tool', xu_ly: 'Nêu rõ khi nào dùng, khi nào không dùng trong mô tả tool' },
   khong_qua_cong: { ben: 'agent', ten: 'Báo xong khi còn thiếu việc', xu_ly: 'Cổng hoàn thành bắt làm tiếp' },
   sai_ket_qua: { ben: 'agent', ten: 'Làm sai nhiệm vụ (bộ chấm đánh trượt)', xu_ly: 'Xem lý do từng lần, sửa prompt hoặc tool' },
-  vuot_gioi_han: { ben: 'agent', ten: 'Chạm giới hạn lượt, tool, token hoặc thời gian', xu_ly: 'Chia nhỏ việc hoặc chỉnh giới hạn' },
+  vuot_gioi_han: { ben: 'agent', ten: 'Chạm giới hạn, hoặc lặp không tiến triển', xu_ly: 'Chia nhỏ việc hoặc chỉnh giới hạn' },
   bi_cat: { ben: 'agent', ten: 'Câu trả lời bị cắt', xu_ly: 'Tăng max_tokens hoặc hỏi hẹp hơn' },
   model_tu_choi: { ben: 'agent', ten: 'Model từ chối trả lời', xu_ly: 'Xem nhóm lý do trong trace' },
   tu_choi_quyen: { ben: 'bao_ve', ten: 'Bị từ chối quyền', xu_ly: 'Không phải lỗi nếu đúng luật; lặp nhiều thì thu hẹp bộ tool' },
@@ -22,7 +22,7 @@ export const NHOM = {
 };
 const nhomLoiTool = t => /^BỊ CHẶN \(hook\)/.test(t) ? 'hook_chan' : /^TỪ CHỐI/.test(t) ? 'tu_choi_quyen' : /sai schema|validation error|invalid arguments/i.test(t) ? 'sai_schema'
   : /^(Kho không có|Không có bài giảng|Chưa có điều kiện|Mã không thuộc)/.test(t) ? 'gia_tri_khong_co' : /^(Lỗi hệ thống|Lỗi khi tra)/.test(t) ? 'ha_tang' : 'khac';
-const KET = { vuot_gioi_han: 'vuot_gioi_han', bi_cat: 'bi_cat', tu_choi: 'model_tu_choi', chua_dat: 'khong_qua_cong', loi_api: 'ha_tang' };
+const KET = { vuot_gioi_han: 'vuot_gioi_han', khong_tien_trien: 'vuot_gioi_han', bi_cat: 'bi_cat', tu_choi: 'model_tu_choi', chua_dat: 'khong_qua_cong', loi_api: 'ha_tang' };
 const that = m => typeof m === 'string' && m.startsWith('claude-');
 
 /** Một file trace -> [{ dong, cau, loi: [{ dong, nhom, chi_tiet }], xong }], chỉ gồm phiên chạy bằng model thật. */
@@ -41,7 +41,7 @@ export function docTrace(text) {
     else if (d.event === 'hook_chan') them('hook_chan', d.content);
     else if (d.event === 'cong_hoan_thanh' && !d.dat) them('khong_qua_cong', d.thieu.join('; '));
     else if (d.event === 'answer') p.xong = d.stop_reason === 'end_turn';
-    else if (d.event === 'ket_thuc') { p.xong = d.trang_thai === 'xong'; if (!p.xong && d.trang_thai !== 'chua_dat') them(KET[d.trang_thai] ?? 'khac', [d.trang_thai, d.gioi_han, d.loi].filter(Boolean).join(': ')); }
+    else if (d.event === 'ket_thuc') { p.xong = d.trang_thai === 'xong'; if (!p.xong && !['chua_dat', 'chuyen_nguoi'].includes(d.trang_thai)) them(KET[d.trang_thai] ?? 'khac', [d.trang_thai, d.gioi_han, d.ly_do, d.loi].filter(Boolean).join(': ')); }
   });
   return phien.filter(x => x.that);
 }

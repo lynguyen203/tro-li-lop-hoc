@@ -7,3 +7,4 @@
 node_modules/
 # Tiến độ đang chạy của agent
 agent-loop/trang-thai/
+mcp-server/can-nguoi-xu-ly.jsonl

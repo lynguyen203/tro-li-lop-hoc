@@ -12,15 +12,15 @@ const r = (stop_reason, content = [], them = {}) => ({ id: 'msg_gia', model: 'gi
 
 let n = 0;
 /** kich: danh sách phản hồi; phần tử cuối lặp lại mãi, để chứng minh vòng lặp tự dừng. */
-async function ca(ten, kich, gioiHan, kiemTra, hooks) {
+async function ca(ten, kich, gioiHan, kiemTra, hooks, them = {}) {
   log('ca', { ten });
   const goi = [], chay = [];
   const client = { messages: { create: async (p, o) => {
     goi.push(structuredClone(p));
     const x = kich[Math.min(goi.length, kich.length) - 1];
-    return typeof x === 'function' ? x(o) : x;
+    return typeof x === 'function' ? x(o, goi.length) : x;
   } } };
-  const kq = await chayAgent({ client, model: 'gia', system: '', tools: [], cau: 'q', gioiHan, log, hooks, goiTool: async b => { chay.push(b.id); return handleToolUse(kho, b); } });
+  const kq = await chayAgent({ client, model: 'gia', system: '', tools: [], cau: 'q', gioiHan, log, hooks, ...them, goiTool: async b => { chay.push(b.id); return handleToolUse(kho, b); } });
   kiemTra(kq, goi, chay);
   assert.ok(thongBao(kq));
   console.log('PASS', ten); n++;
@@ -49,10 +49,10 @@ await ca('schema_enforcement_failed: bỏ phản hồi, thử lại một lần'
 await ca('schema_enforcement_failed mãi: dừng', [r('schema_enforcement_failed', [tu('x')])], {}, (kq, goi, chay) => { la(kq, 'sai_schema', 'schema_enforcement_failed'); assert.equal(goi.length, 2); assert.equal(chay.length, 0); });
 await ca('stop_reason lạ: dừng an toàn, không chạy tool', [r('gia_tri_moi', [tu('x')])], {}, (kq, goi, chay) => { la(kq, 'khong_ro', 'gia_tri_moi'); assert.equal(chay.length, 0); });
 
-await ca('Giới hạn số bước: model gọi tool mãi', [r('tool_use', [tu('x')])], { soBuoc: 4 }, (kq, goi) => { assert.equal(kq.gioi_han, 'soBuoc'); assert.equal(goi.length, 4); });
+await ca('Giới hạn số bước: model gọi tool mãi', [(_, i) => r('tool_use', [tu('x', { query: `từ ${i}` })])], { soBuoc: 4 }, (kq, goi) => { assert.equal(kq.gioi_han, 'soBuoc'); assert.equal(goi.length, 4); });
 await ca('Giới hạn số bước: pause_turn mãi', [r('pause_turn', [chu('.')])], { soBuoc: 4 }, (kq, goi) => { assert.equal(kq.gioi_han, 'soBuoc'); assert.equal(goi.length, 4); });
 await ca('Giới hạn số tool', [r('tool_use', [tu('a'), tu('b'), tu('c')])], { soTool: 5 }, (kq, goi, chay) => { assert.equal(kq.gioi_han, 'soTool'); assert.equal(chay.length, 3); });
-await ca('Giới hạn tổng token', [r('tool_use', [tu('x')])], { tongTokenRa: 25 }, (kq, goi) => { assert.equal(kq.gioi_han, 'tongTokenRa'); assert.equal(goi.length, 3); });
+await ca('Giới hạn tổng token', [(_, i) => r('tool_use', [tu('x', { query: `từ ${i}` })])], { tongTokenRa: 25 }, (kq, goi) => { assert.equal(kq.gioi_han, 'tongTokenRa'); assert.equal(goi.length, 3); });
 await ca('Giới hạn thời gian: hủy cả lần gọi đang chờ', [({ signal }) => new Promise((_, loi) => { const giu = setTimeout(() => {}, 5000); signal.addEventListener('abort', () => { clearTimeout(giu); loi(signal.reason); }); })], { thoiGianMs: 100 }, kq => assert.equal(kq.gioi_han, 'thoiGianMs'));
 await ca('Lỗi API: dừng, không ném lỗi ra ngoài', [() => { throw Object.assign(new Error('x'), { status: 529 }); }], {}, kq => la(kq, 'loi_api', null));
 const A = r('end_turn', [chu('A')]);
@@ -68,4 +68,31 @@ await ca('Cổng áp dụng cả với stop_sequence', [r('stop_sequence', [chu(
 const no = () => { throw new Error('hỏng'); };
 await ca('Hook trước tool bị lỗi: không cho chạy tool', [r('tool_use', [tu('x')]), A], {}, (kq, goi, chay) => assert.equal(chay.length, 0), { truocTool: no });
 await ca('Cổng hoặc hook sau tool bị lỗi: không cho qua', [r('tool_use', [tu('x')]), A], {}, kq => assert.equal(kq.trang_thai, 'chua_dat'), { sauTool: no, truocKhiXong: () => [] });
+
+// AG 02: không tiến triển và chuyển cho người
+await ca('Không tiến triển: cùng lệnh cùng kết quả 3 lần thì dừng sớm', [r('tool_use', [tu('x')])], {}, (kq, goi) => { la(kq, 'khong_tien_trien', 'tool_use'); assert.equal(goi.length, 3); assert.match(kq.ly_do, /3 lần/); });
+await ca('Có tiến triển: lệnh khác nhau, hoặc gọi trùng trong một lượt, không bị dừng oan', [r('tool_use', [tu('a'), tu('b'), tu('c')]), r('tool_use', [tu('d', { topic: 'Hợp âm' })]), r('tool_use', [tu('e')]), A], {}, kq => la(kq, 'xong', 'end_turn'));
+const hoSo = [], nhanViec = { chuyenNguoi: async h => { hoSo.push(h); } };
+await ca('Chuyển cho người: model chủ động nhờ, không chạy tool khác cùng lượt', [r('tool_use', [tu('x')]), r('tool_use', [tu('y'), { type: 'tool_use', id: 'n', name: 'chuyen_cho_nguoi', input: { ly_do: 'Không có quyền xóa', can_nguoi_lam: 'Quản trị viên xóa bài l1' } }])], {}, (kq, goi, chay) => {
+  la(kq, 'chuyen_nguoi', 'tool_use'); assert.deepEqual(chay, ['x']); assert.ok(kq.da_chuyen_nguoi); assert.equal(goi[0].tools.at(-1).name, 'chuyen_cho_nguoi');
+  assert.equal(hoSo.at(-1).can_nguoi_lam, 'Quản trị viên xóa bài l1'); assert.deepEqual(hoSo.at(-1).da_goi, [{ name: 'search_lessons', input: { topic: 'Nhịp' }, is_error: false }]); }, {}, nhanViec);
+await ca('Chuyển cho người: tự động khi vượt giới hạn hoặc không tiến triển', [r('tool_use', [tu('x')])], {}, kq => { assert.ok(kq.da_chuyen_nguoi); assert.equal(hoSo.at(-1).trang_thai, 'khong_tien_trien'); }, {}, nhanViec);
+await ca('Xong bình thường thì không chuyển cho người', [A], {}, kq => { assert.equal(kq.da_chuyen_nguoi, undefined); assert.equal(hoSo.length, 2); }, {}, nhanViec);
+await ca('Chuyển cho người bị lỗi: ghi rõ là chưa chuyển được', [r('tool_use', [tu('x')])], {}, kq => assert.equal(kq.da_chuyen_nguoi, false), {}, { chuyenNguoi: no });
+
+// AG 05: ngân sách ngữ cảnh
+const day = (id, token, input) => r('tool_use', [tu(id, input)], { usage: { input_tokens: 10, cache_read_input_tokens: token - 20, output_tokens: 10 } });
+const NC = { nguCanh: { nganSach: 1000, giuLuot: 1 }, system: 'S' }, kqTool = p => p.messages.filter(m => Array.isArray(m.content)).flatMap(m => m.content).filter(b => b.type === 'tool_result');
+const T = ['Nhịp', 'Hợp âm', 'Hòa âm', 'Cao độ'].map(topic => ({ topic }));
+await ca('Dưới 50% ngân sách: không đụng tới hội thoại', [day('a', 100, { topic: 'Phân tích' }), day('b', 110, { topic: 'Phân tích', level: 'Nâng cao' }), A], {}, (kq, goi) => assert.ok(kqTool(goi[2]).every(b => !b.content.includes('Đã dọn'))), {}, { ...NC, nguCanh: { nganSach: 10000 } });
+await ca('Từ 50%: dọn kết quả tool cũ, giữ lượt gần nhất, không gọi thêm model', [day('a', 100, T[0]), day('b', 600, T[1]), A], {}, (kq, goi) => {
+  const k = kqTool(goi[2]); assert.match(k[0].content, /Đã dọn/); assert.equal(k[0].tool_use_id, 'a'); assert.ok(JSON.parse(k[1].content).total > 0); assert.equal(goi.length, 3); }, {}, { ...NC, nguCanh: { nganSach: 1000, giuLuot: 1, nguongTomTat: 5 } });
+await ca('Từ 75%: tóm tắt phần cũ, giữ yêu cầu gốc và cặp gọi tool gần nhất', [day('a', 100, T[0]), day('b', 900, T[1]), r('end_turn', [chu('TÓM TẮT: đã tra Nhịp')]), A], {}, (kq, goi) => {
+  la(kq, 'xong', 'end_turn'); assert.match(goi[2].system, /Tóm tắt phần đầu/); const m = goi[3].messages;
+  assert.deepEqual(m.map(x => x.role), ['user', 'assistant', 'user']); assert.ok(m[0].content.startsWith('q\n') && m[0].content.includes('TÓM TẮT: đã tra Nhịp')); assert.equal(m[1].content[0].id, 'b'); assert.equal(m[2].content[0].tool_use_id, 'b'); assert.equal(kq.buoc, 4); }, {}, NC);
+await ca('Tóm tắt hỏng: giữ nguyên hội thoại, thử tối đa 2 lần', [day('a', 100, T[0]), day('b', 900, T[1]), r('max_tokens', [chu('dở')]), day('c', 900, T[2]), r('max_tokens', [chu('dở')]), day('d', 900, T[3]), A], {}, (kq, goi) => {
+  la(kq, 'xong', 'end_turn'); assert.equal(goi.length, 7); assert.equal(goi.at(-1).messages[0].content, 'q'); assert.ok(!JSON.stringify(goi.at(-1).messages).includes('dở')); }, {}, NC);
+await ca('Phần đầu tools + system giống hệt ở mọi lần gọi, có đánh dấu lưu đệm', [day('a', 100, T[0]), day('b', 900, T[1]), r('end_turn', [chu('TÓM TẮT')]), day('c', 100, T[2]), A], {}, (kq, goi) => {
+  const chinh = goi.filter(p => p.tools); assert.equal(chinh.length, 4); for (const p of chinh) assert.equal(JSON.stringify([p.tools, p.system]), JSON.stringify([chinh[0].tools, chinh[0].system]));
+  assert.deepEqual(chinh[0].system.at(-1).cache_control, { type: 'ephemeral' }); }, {}, NC);
 console.log(`\nTất cả ${n} test đạt. Trace: ${file}`);

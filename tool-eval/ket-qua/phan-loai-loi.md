@@ -15,7 +15,7 @@ Tạo tự động bằng `npm run phan-loai`. Không tính trace từ model gi�
 | Chọn sai tool | Agent | 0 | 0 | Nêu rõ khi nào dùng, khi nào không dùng trong mô tả tool |
 | Báo xong khi còn thiếu việc | Agent | 0 | 0 | Cổng hoàn thành bắt làm tiếp |
 | Làm sai nhiệm vụ (bộ chấm đánh trượt) | Agent | 0 | 0 | Xem lý do từng lần, sửa prompt hoặc tool |
-| Chạm giới hạn lượt, tool, token hoặc thời gian | Agent | 0 | 0 | Chia nhỏ việc hoặc chỉnh giới hạn |
+| Chạm giới hạn, hoặc lặp không tiến triển | Agent | 0 | 0 | Chia nhỏ việc hoặc chỉnh giới hạn |
 | Câu trả lời bị cắt | Agent | 0 | 0 | Tăng max_tokens hoặc hỏi hẹp hơn |
 | Model từ chối trả lời | Agent | 0 | 0 | Xem nhóm lý do trong trace |
 | Bị từ chối quyền | Lớp bảo vệ | 0 | 0 | Không phải lỗi nếu đúng luật; lặp nhiều thì thu hẹp bộ tool |
