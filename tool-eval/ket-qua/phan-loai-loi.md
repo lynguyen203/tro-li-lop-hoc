@@ -1,6 +1,6 @@
 # Phân loại lỗi từ các lần chạy với model thật
 
-Tạo tự động bằng `npm run phan-loai`. Không tính trace từ model giả.
+Tạo tự động bằng `npm run phan-loai`. 
 
 - Số phiên chạy thật: 2, từ 2 file
 - Phiên có ít nhất một lỗi: 1
