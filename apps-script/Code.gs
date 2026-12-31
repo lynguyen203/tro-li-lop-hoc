@@ -14,15 +14,22 @@ const COLS = {
   stages: ['id','order','title','level','goal'],
   questions: ['id','level','text','staff','a','b','c','d','correct'],
   regs: ['id','created','status','name','age','guardian','email','phone','level','time','goal','note'],
-  students: ['id','name','guardian','email','start','status','note','reg'],
-  progress: ['id','student','lesson','status','date']
+  students: ['id','name','guardian','email','start','status','note','reg','ph'], // ph: mã phụ huynh, dùng để tra tiến độ
+  progress: ['id','student','lesson','status','date'],
+  qa: ['id','question','keywords','answer','roles','updated'], // câu trả lời quản trị viên dạy chatbot
+  asks: ['id','created','role','question','count'] // câu chatbot chưa trả lời được
 };
+// Muốn thêm cột thì thêm vào CUỐI danh sách: dữ liệu được đọc theo vị trí, tab_ tự bổ sung tiêu đề cho trang tính cũ.
 const PUBLIC = ['lessons','sheets','stages','questions'];
-const PRIVATE = ['regs','students','progress']; // chỉ trả về khi giáo viên đã đăng nhập
+const QA_PUBLIC = ['id','question','keywords','answer','roles']; // qa cũng công khai, nhưng để ngoài PUBLIC vì PUBLIC quyết định việc nạp nội dung mẫu
+const PRIVATE = ['regs','students','progress','asks']; // chỉ trả về khi giáo viên đã đăng nhập
 const REG_LABELS = { name:'Họ tên học viên', age:'Tuổi', guardian:'Phụ huynh', email:'Email', phone:'Điện thoại',
   level:'Trình độ', time:'Thời gian có thể học', goal:'Mục tiêu', note:'Ghi chú' };
 
-/** Chạy một lần trong trình soạn thảo để cấp quyền và tạo các trang tính. */
+const ASK_ROLES = ['tv','hs','ph','an']; // Tư vấn viên, Học sinh, Phụ huynh, Anonymous
+const ASK_ROWS = 500, ASK_RATE = 30; // số câu lưu tối đa; số lần ghi tối đa trong đợt 10 phút
+
+/** Chạy trong trình soạn thảo để cấp quyền, tạo các trang tính và bổ sung cột còn thiếu. Chạy lại sau mỗi lần cập nhật code, không ảnh hưởng dữ liệu cũ. */
 function setup() {
   Object.keys(COLS).forEach(tab_);
   MailApp.getRemainingDailyQuota();
@@ -47,9 +54,15 @@ function api(json) {
 }
 
 function route_(r) {
-  if (r.action === 'load') return PUBLIC.reduce((o, k) => { o[k] = read_(k); return o; }, {});
+  if (r.action === 'load') {
+    const o = PUBLIC.reduce((o, k) => { o[k] = read_(k); return o; }, {});
+    o.qa = read_('qa').map(x => QA_PUBLIC.reduce((q, k) => { q[k] = x[k]; return q; }, {}));
+    return o;
+  }
   if (r.action === 'register') return register_(r.item || {});
   if (r.action === 'login') return login_(r.password);
+  if (r.action === 'ask') return ask_(r.vai, r.cau);
+  if (r.action === 'tiendo') return tiendo_(r.ma);
   if (!r.token || !CacheService.getScriptCache().get('t:' + String(r.token).slice(0, 80))) fail_('Phiên quản trị đã hết hạn. Hãy tải lại trang và đăng nhập.');
   if (r.action === 'regs') return PRIVATE.reduce((o, k) => { o[k] = read_(k); return o; }, {});
   if (r.action === 'chat') return chat_(r.messages);
@@ -111,10 +124,78 @@ function register_(x) {
   return { ok: true, mailed: mailed };
 }
 
+/** Lưu câu chatbot chưa trả lời được để quản trị viên xem. Ai cũng gọi được nên phải giới hạn tốc độ và số dòng. */
+function ask_(vai, cau) {
+  if (ASK_ROLES.indexOf(vai) < 0) fail_('Hãy chọn vai trò trước khi đặt câu hỏi.');
+  const q = typeof cau === 'string' ? cau.trim() : '';
+  if (!q) fail_('Hãy nhập câu hỏi.');
+  if (q.length > 1000) fail_('Câu hỏi dài quá 1000 ký tự.');
+  const c = CacheService.getScriptCache(), many = () => {
+    const n = Number(c.get('asks') || 0);
+    if (n >= ASK_RATE) fail_('Đang có quá nhiều câu hỏi. Hãy thử lại sau ít phút.');
+    return n;
+  };
+  many(); // chặn sớm, để spam không chiếm khóa của form đăng ký
+  return lock_(() => {
+    c.put('asks', String(many() + 1), 600);
+    const key = askKey_(q), rows = read_('asks'), old = rows.find(x => askKey_(x.question) === key);
+    if (old) tab_('asks').getRange(find_('asks', old.id), COLS.asks.indexOf('count') + 1).setValue("'" + ((Number(old.count) || 1) + 1));
+    else {
+      if (rows.length >= ASK_ROWS) fail_('Danh sách câu hỏi đã đầy. Hãy thử lại sau.');
+      save_('asks', { created: new Date().toISOString(), role: vai, question: q, count: 1 });
+    }
+    return { ok: true };
+  });
+}
+// Bỏ hoa thường, dấu, dấu câu để nhận ra câu trùng. Câu không có chữ số nào thì so nguyên văn.
+function askKey_(s) { return norm_(s).replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim() || String(s).trim(); }
+
+/** Tóm tắt tiến độ cho phụ huynh có mã. Chỉ trả học viên có đúng mã đó, không trả email, tên phụ huynh, ghi chú hay mã học viên. */
+function tiendo_(ma) {
+  const none = 'Không tìm thấy mã phụ huynh này. Bạn kiểm tra lại mã giúp mình nhé.', key = codeKey_(ma);
+  if (!key) fail_(none); // học viên chưa có mã cũng có khóa rỗng, nên không được so tiếp
+  // Đếm trong khóa để không gửi song song vượt được giới hạn thử sai. Đã khóa thì mã đúng cũng báo như mã sai.
+  const mine = lock_(() => {
+    const c = CacheService.getScriptCache(), n = Number(c.get('phfails') || 0);
+    if (n >= 10) fail_('Nhập sai mã quá nhiều lần. Hãy thử lại sau 10 phút.');
+    const a = read_('students').filter(x => codeKey_(x.ph) === key);
+    if (!a.length) { c.put('phfails', String(n + 1), 600); fail_(none); }
+    return a;
+  });
+  const lessons = read_('lessons'), progress = read_('progress'), stages = read_('stages').sort((a, b) => a.order - b.order);
+  return { hocVien: mine.map(x => track_(x, stages, lessons, progress)) };
+}
+// PH_01 = ph01 = "PH 01", nhưng PH_1 khác PH_01.
+function codeKey_(s) { return String(s == null ? '' : s).normalize('NFC').toUpperCase().replace(/[^\p{L}\p{N}]/gu, ''); }
+
+// Cùng cách tính với hàm track() của mục "Học viên" trên website: chỉ tính bài từ giai đoạn bắt đầu trở đi.
+function track_(x, stages, lessons, progress) {
+  const same = (a, b) => String(a) === String(b), start = stages.find(s => same(s.id, x.start)), from = start ? Number(start.order) : 0;
+  const marks = {};
+  progress.filter(p => same(p.student, x.id)).forEach(p => { marks[p.lesson] = p; });
+  const st = l => (marks[l.id] || {}).status, ok = l => st(l) === 'Đã đạt';
+  const parts = stages.filter(s => Number(s.order) >= from).map(s => ({ s: s, a: lessons.filter(l => same(l.stage, s.id)).sort((a, b) => a.order - b.order) }));
+  const all = parts.reduce((a, p) => a.concat(p.a), []), done = all.filter(ok), now = parts.find(p => !p.a.every(ok));
+  const dates = done.map(l => day_(marks[l.id].date)).filter(Boolean).sort();
+  return { ten: String(x.name), trangThai: String(x.status), dat: done.length, tong: all.length,
+    phanTram: all.length ? Math.round(done.length / all.length * 100) : 0,
+    giaiDoan: now ? now.s.order + '. ' + now.s.title : all.length ? 'Đã hoàn thành lộ trình' : 'Chưa có bài trong lộ trình',
+    ganNhat: dates[dates.length - 1] || '', dangHoc: all.filter(l => st(l) === 'Đang học').map(l => String(l.title)) };
+}
+// Website lưu ngày dạng chữ YYYY-MM-DD; ngày gõ tay vào trang tính là kiểu Date.
+function day_(d) {
+  if (Object.prototype.toString.call(d) === '[object Date]') return isNaN(d) ? '' : Utilities.formatDate(d, SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), 'yyyy-MM-dd');
+  return /^\d{4}-\d\d-\d\d$/.test(d) ? d : '';
+}
+
 function save_(kind, x) {
   const item = {};
   COLS[kind].forEach(k => { item[k] = String(x[k] == null ? '' : x[k]).slice(0, 40000); });
   if (item.link && !/^https:\/\//.test(item.link)) fail_('Link phải bắt đầu bằng https://');
+  if (kind === 'qa') {
+    if (!item.question.trim() || !item.answer.trim()) fail_('Cần có cả câu hỏi và câu trả lời.');
+    item.updated = new Date().toISOString();
+  }
   const n = item.id && find_(kind, item.id);
   if (!item.id) item.id = Utilities.getUuid();
   tab_(kind).getRange(n || tab_(kind).getLastRow() + 1, 1, 1, COLS[kind].length).setValues([row_(kind, item)]);
@@ -149,7 +230,13 @@ function find_(kind, id) {
 function tab_(kind) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let t = ss.getSheetByName(kind);
-  if (!t) { t = ss.insertSheet(kind); t.getRange(1, 1, 1, COLS[kind].length).setValues([COLS[kind]]); t.setFrozenRows(1); }
+  if (!t) { t = ss.insertSheet(kind); t.getRange(1, 1, 1, COLS[kind].length).setValues([COLS[kind]]); t.setFrozenRows(1); return t; }
+  // Trang tính tạo từ bản cũ: bổ sung tiêu đề vào các cột trống ở cuối, không đụng tới cột đã có dữ liệu.
+  const have = t.getLastColumn(), need = COLS[kind].length;
+  if (have < need) {
+    if (t.getMaxColumns() < need) t.insertColumnsAfter(t.getMaxColumns(), need - t.getMaxColumns());
+    t.getRange(1, have + 1, 1, need - have).setValues([COLS[kind].slice(have)]);
+  }
   return t;
 }
 function lock_(fn) {

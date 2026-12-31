@@ -111,7 +111,9 @@ form.ed{display:grid;gap:14px}
 .chat{max-width:820px;display:grid;gap:20px}#tl-log{display:grid;gap:14px}
 .me,.ai{padding:12px 16px;border-radius:8px;white-space:pre-line;overflow-wrap:anywhere}.me{background:var(--felt);color:#fff;justify-self:end;max-width:85%}.ai{border:1px solid var(--line);max-width:95%}
 .ai .row{margin-top:12px;white-space:normal}.ai button{font-size:15px;text-align:left}#tl-form{display:grid;gap:12px}
-nav a[hidden]{display:none}
+.ai small{display:block;font-weight:600;color:var(--act);margin-bottom:4px}.ai .row a{padding:6px 12px 6px 0}
+.day{border-bottom:1px solid var(--line)}.day form{padding:4px 0 20px;max-width:820px}[data-dk] fieldset{border:0;padding:0;margin:0}[data-dk] legend{padding:0;font-weight:500;font-size:15px}.day small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
+nav a[hidden],.chat[hidden]{display:none}
 footer{background:#150d0f;color:#e6dadc}footer .wrap{padding-block:24px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 footer a{color:#fff}
 @media(max-width:820px){.hero .wrap,.charts,.res,.stage{grid-template-columns:minmax(0,1fr)}.doors{grid-template-columns:1fr 1fr}.doors a,.doors a+a{padding:18px 12px 18px 0;border:0}.filters,.filters.f3{grid-template-columns:1fr 1fr}.filters>:first-child{grid-column:1/-1}.item{grid-template-columns:minmax(0,1fr) auto}.item>:first-child{grid-column:1/-1}.item .lv{display:none}}
@@ -119,7 +121,7 @@ footer a{color:#fff}
 @media(max-width:560px){.ls{grid-template-columns:minmax(0,1fr)}.kpi{gap:12px}.reg{grid-template-columns:minmax(0,1fr)}.adm{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header><div class="wrap"><a class="brand" href="#home">Lớp học piano</a><nav aria-label="Chính">
-<a href="#bai-giang">Bài giảng</a><a href="#lo-trinh">Lộ trình</a><a href="#sheet-nhac">Sheet nhạc</a><a href="#thong-ke">Thống kê</a><a href="#kiem-tra">Test trình độ</a><a href="#dang-ky">Đăng ký học</a><a href="#lich-hoc">Nghỉ, đổi lịch</a><a href="#hoc-phi">Học phí</a><a href="#tro-ly" id="nav-tl" hidden>Trợ lý</a></nav></div></header>
+<a href="#bai-giang">Bài giảng</a><a href="#lo-trinh">Lộ trình</a><a href="#sheet-nhac">Sheet nhạc</a><a href="#thong-ke">Thống kê</a><a href="#kiem-tra">Test trình độ</a><a href="#dang-ky">Đăng ký học</a><a href="#lich-hoc">Nghỉ, đổi lịch</a><a href="#hoc-phi">Học phí</a><a href="#tro-ly">AI chatbot</a></nav></div></header>
 <div id="demo" hidden><div class="wrap"><p>Bản xem thử với nội dung mẫu. Dữ liệu chỉ lưu trên trình duyệt này và form đăng ký chưa gửi mail.</p></div></div>
 <main>
 <section id="home">
@@ -155,13 +157,14 @@ footer a{color:#fff}
  <form class="reg" id="hp-form"><label><span>Tháng *</span><select id="hp-thang" required></select></label><label><span>Mã phụ huynh (Mã PH) *</span><input id="hp-ph" required maxlength="20" placeholder="Ví dụ: PH_01" autocomplete="off"></label>
  <div class="full row"><button class="pri">Xem học phí</button></div></form>
  <div id="hp-kq" role="status" style="margin-top:24px;max-width:820px"></div></section>
-<section id="tro-ly" class="wrap" hidden><div class="head"><h2>Trợ lý tra cứu bài giảng</h2><p>Dành cho giáo viên. Trợ lý chỉ đọc kho bài giảng, không xem được thông tin học viên. Câu trả lời do AI soạn, hãy mở bài để kiểm tra lại.</p></div>
- <div class="msg" id="tl-off"></div>
+<section id="tro-ly" class="wrap" hidden><div class="head"><h2>AI chatbot</h2><p id="tl-mota"></p></div>
+ <div class="chat" style="margin-bottom:20px"><div role="group" aria-labelledby="tl-hoivai"><p id="tl-hoivai" style="margin-bottom:8px"><b>Bạn là ai?</b> <span class="mute">Chọn vai trước khi đặt câu hỏi (bắt buộc).</span></p><div class="row" id="tl-vai"></div></div></div>
+ <div class="msg" id="tl-off" hidden></div>
  <div id="tl-box" class="chat" hidden><div id="tl-log" role="log" aria-live="polite" aria-label="Hội thoại"></div>
- <form id="tl-form"><label><span>Câu hỏi</span><textarea id="tl-q" rows="2" maxlength="1000" required placeholder="Ví dụ: Có bài nào về hợp âm ở trình độ Trung cấp?"></textarea></label><div class="row"><button class="pri" id="tl-send">Gửi</button><button type="button" id="tl-new">Hội thoại mới</button></div></form></div></section>
+ <form id="tl-form"><label><span>Câu hỏi</span><textarea id="tl-q" rows="2" maxlength="1000" required disabled autocomplete="off"></textarea></label><div class="row"><button class="pri" id="tl-send" disabled>Gửi</button><button type="button" id="tl-new">Hội thoại mới</button></div></form></div></section>
 <section id="quan-tri" class="wrap" hidden><div class="head"><h2>Quản trị</h2></div><div id="admin"></div></section>
 </main>
-<footer><div class="wrap"><span>Lớp học piano</span><span class="row" style="gap:8px 24px"><a href="#tro-ly">Trợ lý tra cứu</a><a href="#quan-tri">Dành cho giáo viên</a></span></div></footer>
+<footer><div class="wrap"><span>Lớp học piano</span><span class="row" style="gap:8px 24px"><a href="#tro-ly">AI chatbot</a><a href="#quan-tri">Dành cho giáo viên</a></span></div></footer>
 <dialog id="dlg" aria-label="Chi tiết"></dialog>
 <script>
 /* Nội dung mẫu: giáo viên cần rà soát trước khi dùng thật. */
@@ -225,9 +228,316 @@ return {lessons,sheets,stages,questions};
 </script>
 <script>
 /* ---------- Bộ trả lời của AI chatbot ----------
- * Chạy bằng từ khóa trên dữ liệu của website, không gọi model. Không đọc DOM, không gọi mạng, nên thử được bằng Node (chatbot/test.js). */
+ * Chạy bằng từ khóa trên dữ liệu của website, không gọi model. Không đọc DOM, không gọi mạng, nên thử được bằng Node (chatbot/test.js).
+ * Thứ tự: hỏi tiến độ và mã PH, câu đã dạy khớp mạnh, menu, kho nội dung, câu đã dạy khớp yếu, rồi mới báo thiếu.
+ * Trả lời sai tệ hơn báo thiếu: câu chạm danh sách NGOAI (điều website không có) chỉ được trả lời bằng câu đã dạy. */
 const BOT = (() => {
-return {};
+const SDT='02583888444';
+const THIEU='Hiện chưa có thông tin chi tiết phần bạn hỏi, mình sẽ chuyển câu hỏi tới quản trị viên. Chi tiết bạn có thể liên hệ số '+SDT+' để được tư vấn chính xác nhất';
+const VAI={gv:'Giáo viên',tv:'Tư vấn viên',hs:'Học sinh',ph:'Phụ huynh',an:'Anonymous'};
+const LICH='https://script.google.com/macros/s/AKfycby5Kl9KDmyDIsqaBaSAMJsCdQiFKDgprXTuFQCP7nxvDDHEaQN3bnci56HoZ4cTn2Aj/exec';
+const LV=['Cơ bản','Trung cấp','Nâng cao'];
+
+/* ---------- Tách từ, so khớp ----------
+ * Khớp trọn từ. Câu có dấu thì so cả dấu (để "tháng" không thành "thăng", "cũng" không thành "cung"); câu không dấu thì chỉ so chữ cái.
+ * hoà = hòa, kí = ký; dấu hỏi và dấu ngã coi như nhau vì hay gõ lẫn. */
+const boDau=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+const chuan=s=>boDau(s).replace(/[^a-z0-9]+/g,' ').trim();
+const TAT={k:'không',ko:'không',kg:'không',hok:'không',hong:'không',dk:'đăng ký',đk:'đăng ký',hp:'học phí',gv:'giáo viên',hs:'học sinh',ph:'phụ huynh',hv:'học viên',bn:'bao nhiêu',bnhiu:'bao nhiêu',nhiu:'nhiêu',sđt:'số điện thoại',sdt:'số điện thoại',ntn:'như thế nào',tn:'thế nào',đc:'được',dc:'được',mn:'mọi người',tkb:'thời khóa biểu',đt:'điện thoại'};
+const coKhoa=(o,k)=>Object.prototype.hasOwnProperty.call(o,k); /* Object.hasOwn chưa có trên iOS cũ */
+const tu=w=>{const n=w.normalize('NFD'),m=(n.match(/[\u0300-\u036f]/g)||[]).map(c=>c==='\u0303'?'\u0309':c);if(w.includes('đ'))m.push('đ');
+  return{g:n.replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/^(qu|[hklmst])y$/,'$1i'),m:m.sort().join('')}};
+const tach=(s,tat)=>{const a=(String(s??'').toLowerCase().normalize('NFC').match(/\d+\/\d+|[\p{L}\p{M}]+|\d+/gu)||[]);return(tat?a.flatMap(w=>(coKhoa(TAT,w)?TAT[w]:w).split(' ')):a).map(tu)};
+const doc=s=>{const t=tach(s,true);return{t,dau:tach(s).some(x=>x.m)}};
+const cung=(q,u,p,long)=>u.g===p.g&&(!q.dau||u.m===p.m||(long&&!u.m));
+const nho=new Map(), mau=p=>{let a=nho.get(p);if(!a)nho.set(p,a=p.split(' ').map(w=>w==='…'?null:tu(w)));return a};
+/* Vị trí khớp [đầu, cuối) của cụm từ trong câu; "…" thay cho 0 đến 4 từ bất kỳ. */
+function viTri(q,p){const a=typeof p==='string'?mau(p):p,long=a.length>1;
+  const di=(i,j)=>{if(j===a.length)return i;if(a[j]===null){for(let k=0;k<5&&i+k<q.t.length;k++){const e=di(i+k,j+1);if(e>=0)return e}return -1}return i<q.t.length&&cung(q,q.t[i],a[j],long)?di(i+1,j+1):-1};
+  for(let i=0;i<q.t.length;i++){const e=di(i,0);if(e>=0)return[i,e]}return null}
+const co=(q,p)=>!!viTri(q,p);
+const L=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
+const coMot=(q,l)=>l.some(p=>co(q,p));
+
+/* ---------- Từ chung: có trong câu cũng không nói lên nội dung cần tìm ---------- */
+const CHUNG=L(`trung tâm,làm sao,làm thế nào,như thế nào,thế nào,ra sao,bao nhiêu,ở đâu,khi nào,tại sao,vì sao,có thể,giúp đỡ,hướng dẫn,giải thích,định nghĩa,ý nghĩa,khái niệm,tìm hiểu,tra cứu,tham khảo,phụ huynh,học sinh,học viên,giáo viên,giới thiệu,gợi ý,người mới,mới bắt đầu,trình độ,độ khó,chủ đề,nhạc lý,lý thuyết,bài giảng,bài học,bài hát,bản nhạc,tác phẩm,tác giả,nhạc sĩ,ca khúc,website,web,trang,ai,chatbot,
+là,gì,có,không,cho,tôi,mình,em,anh,chị,bạn,cô,thầy,con,bé,cháu,nhà,của,và,hay,hoặc,với,về,ở,đâu,nào,thì,mà,để,được,muốn,cần,hỏi,xin,chào,ạ,ơi,nhé,nha,vậy,thế,à,ừ,dạ,vâng,này,đó,kia,đây,các,những,một,mấy,cái,phải,nên,sẽ,đã,đang,rồi,nữa,cũng,còn,lại,ra,vào,từ,theo,cách,sao,biết,xem,tìm,tra,lọc,mở,kiếm,giúp,hộ,giùm,dùm,chỉ,nói,kể,hiểu,vui,lòng,ad,admin,shop,hi,hello,ok,học,dạy,bài,bản,kho,mục,phần,lớp,khóa,đàn,piano,nhạc,sheet,sheets,luyện,tập,đánh,chơi,người,trẻ,tuổi,liệu,thử,hết,tất cả,thêm,liên quan,hiện,hiện tại,bây giờ,nay,trong,trên,khác,nhau,khác nhau,loại,dùng,sử dụng,gồm,bao gồm,xếp,danh sách,phù hợp,nhanh,ngay,luôn,đi,thôi,quá,rất,hơi,lắm,hả,hở,vì,do,bị,tới,đến`);
+const conLai=(q,them=[])=>{const bo=new Set();for(const p of [...CHUNG,...them]){const a=mau(p);for(let i=0;i+a.length<=q.t.length;i++)if(a.every((x,j)=>cung(q,q.t[i+j],x,a.length>1)))a.forEach((_,j)=>bo.add(i+j))}
+  q.t.forEach((x,i)=>{if(x.g==='khoa'&&/^(son|sol|fa|do)$/.test(q.t[i+1]?.g))bo.delete(i); /* khóa Son, không phải khóa học */
+    if(/^\d+$/.test(x.g)&&/^(bai|sheet|ban|tuoi)$/.test(q.t[i+1]?.g))bo.add(i)});
+  return q.t.map((x,i)=>({...x,i})).filter(x=>!bo.has(x.i))};
+
+/* ---------- Điều website không có. Chạm vào đây thì không trả lời bằng menu hay kho ---------- */
+const NHAC_CU=L('guitar,ghi ta,violin,vi ô lông,organ,ukulele,trống,thanh nhạc,học hát,dạy hát,sáo,đàn tranh,đàn bầu,cello,saxophone,kèn,học múa,học nhảy,học vẽ,tiếng anh,học bơi,học toán,lái xe');
+const HOC_PHI=L('học phí,bao nhiêu tiền,giá bao nhiêu,giá cả,bảng giá,giá khóa,giá học,giá lớp,mức giá,chi phí,đóng tiền,nộp tiền,tổng tiền,đơn giá,tiền học');
+const NGOAI=[...NHAC_CU,...L(`mất phí,tốn phí,có phí,miễn phí,giảm giá,ưu đãi,khuyến mãi,khuyến mại,học bổng,hoàn tiền,hoàn phí,trừ tiền,mất tiền,trả góp,chuyển khoản,thanh toán,
+địa chỉ,lớp ở đâu,lớp … ở đâu,trung tâm ở đâu,trung tâm … ở đâu,trường ở đâu,học ở đâu,dạy ở đâu,ở chỗ nào,chi nhánh,mấy cơ sở,cơ sở nào,gửi xe,để xe,đỗ xe,
+giáo viên tên,tên giáo viên,giáo viên là ai,giáo viên nào,giáo viên có,bao nhiêu giáo viên,mấy giáo viên,ai dạy,thầy nào,cô nào,thầy cô nào,đổi giáo viên,chọn giáo viên,bằng cấp,kinh nghiệm,giáo viên nước ngoài,gặp giáo viên,liên hệ giáo viên,
+online,trực tuyến,từ xa,tại nhà,học thử,buổi thử,độ tuổi,mấy tuổi,bao nhiêu tuổi,tuổi … được không,tuổi … học được,tuổi … được chưa,người lớn,người đi làm,có nhận,
+chứng chỉ,abrsm,luyện thi,đi thi,thi cấp,thi lấy,thi nhạc viện,khai giảng,giờ học,mấy giờ,giờ mở cửa,giờ làm việc,giờ nào,khung giờ,buổi tối không,cuối tuần không,sĩ số,bao nhiêu học viên,bao nhiêu học sinh,mấy học viên,mấy học sinh,bao nhiêu người,học riêng,kèm riêng,kèm 1,học nhóm,1 kèm 1,
+mua đàn,thuê đàn,bán đàn,đàn nào,loại đàn,đàn gì,đàn điện,đàn cơ,có đàn,lên dây,học bù,bù buổi,dạy bù,bảo lưu,thôi học,nghỉ hẳn,nghỉ luôn,nghỉ học luôn,nghỉ học hẳn,ở trường,đăng ký thi,nghỉ mấy,nghỉ bao nhiêu,bao lâu,mấy tháng,mấy năm,bao nhiêu tháng,bao nhiêu năm,mấy buổi,bao nhiêu buổi,mấy phút,
+nghỉ tết,nghỉ lễ,nghỉ hè,có nghỉ … không,được nghỉ … không,khi nào nghỉ,nghỉ khi nào,nghỉ từ,lịch nghỉ,ngày nghỉ,
+số điện thoại,hotline,email của,zalo,facebook,fanpage,hủy,sửa thông tin,sửa đăng ký,tài khoản,mật khẩu,đăng nhập,quên mã,không nhớ mã,mất mã,chưa có mã,không có mã,mã học viên là,mã học viên ở,mã phụ huynh là gì,mã phụ huynh ở,mã phụ huynh của … là gì,lấy mã,
+thời tiết,tuyển dụng,tuyển giáo viên,biểu diễn,hòa nhạc,cuộc thi,mua ở đâu,mua sách,giáo trình,có khó không,khó không,file sheet`)];
+/* Ngoại lệ: "học thứ 3" gõ không dấu giống "học thử"; "đăng ký ở đâu", "đổi giờ học", "test online" là việc website có; "xin nghỉ lễ" vẫn là xin nghỉ. */
+const laNgoai=q=>{const xin=coMot(q,L('đăng ký nghỉ,xin nghỉ,đăng ký … nghỉ học'));
+  return NGOAI.some(p=>{const v=viTri(q,p);if(!v)return false;if(p==='học thử'&&!q.dau&&/^\d/.test(q.t[v[1]]?.g||''))return false;
+    if(/ở đâu$/.test(p)&&coMot(q,L('lịch học,đăng ký,bài học,test')))return false;
+    if(L('giờ học,giờ nào,khung giờ,mấy giờ').includes(p)&&coMot(q,L('đổi giờ,đổi … giờ,đổi … lịch,đổi … buổi,chuyển giờ,chuyển buổi,dời giờ')))return false;
+    if(p==='đăng ký thi'&&!q.dau)return false;
+    if(p==='online'&&co(q,'test'))return false;
+    return !(xin&&L('nghỉ tết,nghỉ lễ,nghỉ hè,nghỉ từ,ngày nghỉ,có nghỉ … không,được nghỉ … không,mấy buổi').includes(p))})};
+
+/* ---------- Menu của website. Nhãn ô và nút lấy đúng như trên trang ---------- */
+const buoc=(...a)=>a.map((x,i)=>(i+1)+'. '+x).join('\n');
+const n=(a,t)=>(a||[]).length?`${a.length} ${t}`:'';
+const MENU={
+'lich-hoc':{ten:'Đăng ký nghỉ, đổi lịch',link:'Mở mục Nghỉ, đổi lịch',tk:L('đăng ký … nghỉ,xin … nghỉ,nghỉ học,nghỉ buổi,nghỉ một buổi,nghỉ 1 buổi,cho … nghỉ,muốn nghỉ,báo nghỉ,báo vắng,xin vắng,vắng mặt,vắng buổi,nghỉ mai,mai nghỉ,mai … nghỉ,nghỉ hôm nay,nghỉ ngày,nghỉ thứ,không đi học,không đến lớp,không học được,không đến được,nghỉ đổi lịch,đổi lịch,đổi … lịch,đổi lịch học,đổi buổi,đổi buổi học,đổi giờ,đổi giờ học,đổi ngày,đổi ngày học,đổi … sang,dời lịch,dời buổi,dời ngày,chuyển lịch,chuyển buổi,chuyển … sang thứ,chuyển … sang ngày,hoãn buổi,lịch học,xem lịch của,xem lịch con,xem lịch bé,thời khóa biểu'),
+  chu:()=>'Bạn đăng ký nghỉ học hoặc đổi lịch ở mục Nghỉ, đổi lịch:\n'+buoc('Bấm "Mở trang đăng ký" (trang mở trong tab mới).','Nhập Mã học viên (ví dụ HV_01) và Số điện thoại phụ huynh, rồi bấm "Xem lịch học".','Tìm buổi cần đăng ký, bấm "Nghỉ học" hoặc "Đổi lịch".','Nghỉ học: bấm "Xác nhận nghỉ". Đổi lịch: chọn buổi ở ô "Chuyển sang" rồi bấm "Xác nhận đổi".')+'\nBuổi học chỉ chuyển được sang ngày hoặc giờ khác trong cùng tuần, theo các khung giờ của lớp, trừ ngày nghỉ lễ. Đăng ký nghỉ và đổi lịch đều không cần giáo viên phê duyệt.',
+  them:[{text:'Mở trang đăng ký',href:LICH}]},
+'dang-ky':{ten:'Đăng ký học',link:'Mở form Đăng ký học',tk:L('đăng ký … học,đăng ký học,đăng ký khóa,đăng ký lớp,đăng ký … lớp,đăng ký … piano,đăng ký … đàn,đăng ký … khóa,đăng ký cho,ghi danh,nhập học,form đăng ký,đơn đăng ký,xin học,muốn học piano,muốn học đàn,muốn … học piano,muốn … học đàn,tham gia lớp,vào lớp'),
+  chu:()=>'Bạn đăng ký học ở mục Đăng ký học. Ô có dấu * là bắt buộc:\n'+buoc('Điền "Họ tên học viên *" và "Tuổi học viên". Học viên dưới 18 tuổi thì điền thêm "Họ tên phụ huynh".','Điền "Email *" và "Số điện thoại *".','Chọn "Trình độ" (chưa rõ thì để "Chưa biết"), ghi "Thời gian có thể học", ví dụ: tối thứ 3, thứ 5.','Ghi "Mục tiêu học" và "Ghi chú" nếu có, rồi bấm "Gửi đăng ký".')+'\nGiáo viên sẽ liên hệ với bạn qua email hoặc điện thoại.'},
+'kiem-tra':{ten:'Test trình độ',link:'Làm bài test trình độ',tk:L('test trình độ,kiểm tra trình độ,kiểm tra … trình độ,bài test,bài kiểm tra,làm test,test đầu vào,kiểm tra đầu vào,test nhạc lý,câu hỏi test,test online,test thử,xếp trình độ,xác định trình độ,đánh giá trình độ,biết trình độ,biết … trình độ,ở trình độ nào,trình độ của tôi,trình độ của mình,trình độ của em,bắt đầu từ đâu,bắt đầu học từ đâu,đáp án'),
+  chu:(db)=>`Bạn làm bài test ở mục Test trình độ${n(db.questions,'')?` (${db.questions.length} câu hỏi nhạc lý, xếp từ cơ bản đến nâng cao)`:''}:\n`+buoc('Bấm "Bắt đầu".','Chọn một đáp án cho mỗi câu rồi bấm "Câu tiếp". Câu nào chưa học, chọn "Không biết" để kết quả sát hơn.','Ở câu cuối, bấm "Xem kết quả" để xem trình độ gợi ý. Phần "Xem đáp án" có ở trang kết quả.','Bấm "Đăng ký với trình độ này" để đăng ký học, hoặc "Xem điểm bắt đầu trong lộ trình".')},
+'hoc-phi':{ten:'Học phí',link:'Mở mục Học phí',tk:HOC_PHI,
+  chu:()=>'Bạn xem số buổi học và học phí ở mục Học phí:\n'+buoc('Chọn "Tháng".','Nhập "Mã phụ huynh (Mã PH)", ví dụ PH_01.','Bấm "Xem học phí" để xem tổng số buổi học trong tháng và tổng tiền học phí của từng học sinh.')+'\nSố buổi tính theo lịch học trong tháng hiện tại, trừ ngày nghỉ lễ và buổi đã đăng ký nghỉ.'},
+'lo-trinh':{ten:'Lộ trình học',link:'Mở Lộ trình học',tk:L('lộ trình,giai đoạn,đánh dấu bài,đánh dấu … đã học,bài đã học,theo dõi … tự học,tiến độ tự học'),
+  chu:(db)=>`Mục Lộ trình${n(db.stages,'')?` có ${db.stages.length} giai đoạn`:''}, học lần lượt từng giai đoạn:\n${[...(db.stages||[])].sort((a,b)=>a.order-b.order).map(s=>`- ${tenGD(s)} (${s.level})`).join('\n')}\nCách theo dõi việc tự học:\n`+buoc('Bấm vào tên bài để mở bài giảng.','Học xong, tích vào ô trước tên bài để đánh dấu đã học.','Xem thanh "Đã học" ở đầu trang để biết đã học bao nhiêu bài.')+'\nPhần đánh dấu lưu trên thiết bị này.'},
+'bai-giang':{ten:'Kho bài giảng',link:'Mở Kho bài giảng',tk:L('bài giảng,bài học,nhạc lý,lý thuyết,tìm bài,kho bài,xem bài'),
+  chu:(db)=>`Bạn tìm bài ở mục Bài giảng${n(db.lessons,'')?` (${db.lessons.length} bài giảng nhạc lý, từ cơ bản đến nâng cao)`:''}:\n`+buoc('Gõ tên bài hoặc nội dung vào ô "Tìm bài giảng".','Lọc thêm theo "Trình độ", "Chủ đề", "Độ khó" (thang 1 đến 5).','Bấm "Xem bài" để mở.')},
+'sheet-nhac':{ten:'Kho sheet nhạc',link:'Mở Kho sheet nhạc',tk:L('sheet,sheets,sheet nhạc,bản nhạc,tác phẩm,bài hát,ca khúc'),
+  chu:(db)=>`Bạn tìm bản nhạc ở mục Sheet nhạc${n(db.sheets,'')?` (${db.sheets.length} bản nhạc)`:''}:\n`+buoc('Chọn nhóm nhạc: Tất cả, Cổ điển hoặc Hiện đại.','Gõ tên bản nhạc hoặc tác giả vào ô "Tìm sheet nhạc", chọn thêm "Độ khó" và "Sắp xếp".','Bấm "Mở sheet" ở bản đã có file. Bản ghi "Chưa có file" thì chưa mở được.')},
+'thong-ke':{ten:'Thống kê theo độ khó',link:'Mở Thống kê',tk:L('thống kê,biểu đồ,số lượng bài,bao nhiêu bài,bao nhiêu sheet,bao nhiêu bản nhạc,mấy bài'),
+  chu:(db)=>`Website hiện có ${(db.lessons||[]).length} bài giảng và ${(db.sheets||[]).length} sheet nhạc. Xem chi tiết ở mục Thống kê:\n`+buoc('Xem biểu đồ số bài giảng và sheet nhạc ở từng độ khó.','Bấm vào một dòng để mở danh sách tương ứng.','Bấm "Xem dạng bảng" nếu muốn xem số liệu dạng bảng.')}
+};
+const HANH_DONG=['lich-hoc','dang-ky','kiem-tra','hoc-phi'];
+const tenGD=s=>s.order+'. '+s.title;
+const tra=(loai,text,links=[],lessons=[],them={})=>({loai,text,links,lessons,...them});
+const thieu=()=>tra('thieu',THIEU);
+const traMenu=(id,db,dau='')=>{const m=MENU[id];return tra('menu',dau+m.chu(db),[...(m.them||[]),{text:m.link,href:'#'+id}])};
+const daiNhat=(q,l)=>Math.max(0,...l.map(p=>{const v=viTri(q,p);return v?p.split(' ').filter(w=>w!=='…').length:0}));
+
+/* Menu thao tác (nghỉ, đăng ký, test, học phí): trả {id, dai} hoặc null. "ngoai" là câu hỏi điều website không có. */
+function timMenu(q,hocPhiMo){
+  if(laNgoai(q))return null;
+  const d=Object.fromEntries(HANH_DONG.map(id=>[id,daiNhat(q,MENU[id].tk)]));
+  if(d['hoc-phi'])return hocPhiMo?{id:'hoc-phi',dai:d['hoc-phi']}:null;
+  if(/(^| )(tôi|mình|em|tui) nghĩ( |$)/.test(q.goc)&&!coMot(q,L('đăng ký … nghỉ,xin … nghỉ')))d['lich-hoc']=0;
+  if(d['lich-hoc'])return{id:'lich-hoc',dai:d['lich-hoc']};
+  if(d['kiem-tra'])return{id:'kiem-tra',dai:d['kiem-tra']};
+  if(d['dang-ky']){ /* "đăng ký học <môn lạ>": từ ngay sau "học" phải là từ quen. */
+    const c=conLai(q,L('sáng,chiều,tối,thứ,thứ 2,thứ 3,thứ 4,thứ 5,thứ 6,thứ 7,chủ nhật,tuần,tháng,ngày,mai,cơ bản,trung cấp,nâng cao,đăng ký,mới,trước,trực tiếp,cấp,tốc'));
+    if(c.some(x=>['hoc','lop','khoa'].includes(q.t[x.i-1]?.g)))return null;return{id:'dang-ky',dai:d['dang-ky']}}
+  if(co(q,'đăng ký')&&!conLai(q,L('đăng ký,điền,form,đơn')).length)return{id:'dang-ky?',dai:2};
+  return null}
+
+/* ---------- Kho nội dung: bài giảng, sheet nhạc, giai đoạn ----------
+ * Không bao giờ đọc questions, nên không lộ đáp án bài test.
+ * Nhận một bài khi: phủ từ 75% số từ nội dung của câu hỏi, VÀ có cụm từ liền nhau trùng (hoặc trùng cả tên bài, chủ đề, số chỉ nhịp).
+ * Câu chỉ còn một từ thì từ đó phải là cả tên bài, cả chủ đề, một từ nhạc lý trong DON, hoặc từ chuyên môn dài từ 6 chữ cái. */
+const SO={mot:1,hai:2,ba:3,bon:4,nam:5,sau:6,bay:7,tam:8}, SODAU={bon:'\u0301',sau:'\u0301',bay:'\u0309',nam:'\u0306'};
+const so=(t,dau)=>t.map(x=>coKhoa(SO,x.g)&&(!dau||x.m===(SODAU[x.g]||(x.g==='mot'?'\u0302\u0323':x.g==='tam'?'\u0301':'')))?{...x,g:String(SO[x.g]),m:''}:x);
+const DON=L('nốt,quãng,nhịp,phách,cung').map(tu), DONG_NGHIA=[['gam','âm giai'],['gamme','âm giai'],['chord','hợp âm'],['major','trưởng'],['minor','thứ'],['sol','son']];
+const chuoi=(ds,tt,q)=>{for(let i=0;i+tt.length<=ds.length;i++)if(tt.every((x,j)=>cung(q,x,ds[i+j],true)))return true;return false};
+function diemBai(q,ct,truong){ /* truong: [[chữ, trọng số], ...] */
+  const f=truong.map(([s,w])=>({t:so(tach(s),true),w})),n=ct.length;let d=0,trung=0,cum=false,thieuSo=0;
+  ct.forEach((x,i)=>{const la=/^\d+$/.test(x.g);let w=0;
+    for(const g of f){const a=ct[i-1]?.i===x.i-1&&chuoi(g.t,[ct[i-1],x],q),b=ct[i+1]?.i===x.i+1&&chuoi(g.t,[x,ct[i+1]],q);
+      if(la?a||b:g.t.some(y=>cung(q,x,y,true)))w=Math.max(w,g.w);if(a){cum=true;d+=g.w}if(x.g.includes('/')&&chuoi(g.t,[x],q))cum=true}
+    if(w)trung++;else if(la)thieuSo++;d+=w});
+  const nguyen=g=>g.t.length&&g.t.length<=n&&chuoi(ct,g.t,q), ten=nguyen(f[0]), phu=trung/n;
+  if(n===1)return trung&&(ten||nguyen(f[1])||DON.some(y=>cung(q,ct[0],y))||(ct[0].g.length>5&&!ct[0].m))?d:0;
+  return (phu>=.75&&(cum||ten))||(ten&&trung+thieuSo===n)?d+(ten?5:0):0}
+const loc5=(a)=>{const s=a.filter(x=>x.d>0).sort((x,y)=>y.d-x.d),m=(s[0]?.d||0)*.5;return s.filter(x=>x.d>=m).map(x=>x.x)};
+const ds=(a,f,t)=>a.slice(0,5).map(x=>'- '+f(x)).join('\n')+(a.length>5?`\n…và ${a.length-5} ${t} khác.`:'');
+const dBai=l=>`${l.title}${l.summary?': '+l.summary:''} (${l.level}, độ khó ${l.difficulty}/5)`, dSheet=s=>`${s.title}, ${s.composer} (${[s.group,s.key].filter(Boolean).join(', ')}, độ khó ${s.difficulty}/5)`;
+function timKho(q,db){
+  const bai=db.lessons||[],sh=db.sheets||[],st=[...(db.stages||[])].sort((a,b)=>a.order-b.order);
+  if(laNgoai(q)||coMot(q,HOC_PHI))return null;
+  const thu=l=>{const o=st.findIndex(s=>s.id===l.stage);return(o<0?99:o)*1000+ +l.order};
+  /* Lộ trình và giai đoạn */
+  if(co(q,'giai đoạn')){const v=viTri(q,'giai đoạn'),x=so(q.t.slice(v[1],v[1]+2),q.dau).find(t=>/^\d+$/.test(t.g)),s=x?st.find(s=>+s.order===+x.g):st.find(s=>chuoi(q.t,tach(s.title),q));
+    if(s){const a=bai.filter(l=>l.stage===s.id).sort((a,b)=>a.order-b.order);return tra('kho',`Giai đoạn ${tenGD(s)} (${s.level}). ${s.goal||''}${a.length?`\nCó ${a.length} bài giảng:\n`+ds(a,dBai,'bài'):''}`,[{text:'Mở Lộ trình học',href:'#lo-trinh'}],a.slice(0,5).map(l=>({id:l.id,title:l.title})))}
+    if(x&&st.length)return tra('kho',`Lộ trình hiện có ${st.length} giai đoạn:\n`+st.map(s=>'- '+tenGD(s)).join('\n'),[{text:'Mở Lộ trình học',href:'#lo-trinh'}])}
+  if(daiNhat(q,MENU['lo-trinh'].tk))return traMenu('lo-trinh',db);
+  if(coMot(q,L('thống kê,biểu đồ')))return traMenu('thong-ke',db);
+  /* Bộ lọc nằm trong câu */
+  const bo=[],lay=(l)=>{const p=l.find(p=>co(q,p));if(p)bo.push(p);return !!p};
+  let lv=LV.find(l=>lay([l.toLowerCase()]))||(lay(L('người mới,mới bắt đầu,mới học,nhập môn'))?LV[0]:'');
+  const nh=[...new Set(sh.map(s=>s.group))].filter(g=>g&&lay([g.toLowerCase()]));
+  let kho=null,mk=L('độ khó 1,độ khó 2,độ khó 3,độ khó 4,độ khó 5,mức 1,mức 2,mức 3,mức 4,mức 5,độ khó mức 1,độ khó mức 2,độ khó mức 3,độ khó mức 4,độ khó mức 5').filter(p=>co(q,p)).pop();
+  if(mk){bo.push(mk);const d=+mk.slice(-1);kho=[d,d]}
+  else{const i=q.t.findIndex((x,i)=>cung(q,x,tu('khó'))&&q.t[i-1]?.g!=='do'&&q.t[i-1]?.g!=='co');
+    if(lay(['dễ nhất','dễ']))kho=[1,2];else if(lay(['trung bình','vừa sức','vừa phải']))kho=[3,3];else if(i>=0){bo.push('khó','khó nhất','nhất');kho=[4,5]}}
+  if(kho)bo.push('dễ','nhất');
+  const ks=d=>!kho||(+d>=kho[0]&&+d<=kho[1]);
+  const xep=(a,b)=>kho?.[0]===4?b.difficulty-a.difficulty:a.difficulty-b.difficulty;
+  const laSheet=nh.length>0||coMot(q,[...MENU['sheet-nhac'].tk,...L('tác giả,nhạc sĩ,nhạc của,để chơi,để đánh,bản nào')]),laBai=coMot(q,MENU['bai-giang'].tk),coBai=co(q,'bài');
+  /* Giọng của bản nhạc: chỉ xét khi câu nói về sheet, lấy tên giọng dài nhất. */
+  const gi=laSheet?[...new Set(sh.map(s=>s.key))].filter(k=>k&&co(q,k.toLowerCase())).sort((a,b)=>b.length-a.length)[0]:'';
+  if(gi)bo.push(gi.toLowerCase(),'giọng');
+  let c=conLai(q,bo);
+  c=so(c.flatMap(x=>{const y=DONG_NGHIA.find(y=>y[0]===x.g);return y?tach(y[1]).map((t,j,a)=>({...t,i:x.i+j/a.length,m:q.dau?t.m:''})):[x]}),q.dau);
+  /* Đánh lại vị trí: hai từ liền nhau trong câu thì cách nhau đúng 1. */
+  c=c.reduce((a,x,j)=>[...a,{...x,i:j?a[j-1].i+(x.i-c[j-1].i<=1?1:2):0}],[]);
+  if(c.length&&c.every(x=>/^\d+$/.test(x.g)))return null;
+  return ketQua();
+  function ketQua(){
+    const coLoc=lv||kho||nh.length||gi;let A=[],B=[];
+    if(!c.length){
+      if(coLoc&&co(q,'lớp')&&!laSheet&&!laBai)return null;
+      if(laSheet&&(kho||nh.length||gi||lv))B=sh.filter(s=>ks(s.difficulty)&&(!nh.length||nh.includes(s.group))&&(!gi||s.key===gi)).sort(xep);
+      else if((lv||kho)&&(laBai||coBai))A=bai.filter(l=>ks(l.difficulty)&&(!lv||l.level===lv)).sort((a,b)=>thu(a)-thu(b));
+      else if(!coLoc){const it=coMot(q,L('bao nhiêu,mấy bài,số lượng'))&&(laSheet||laBai||coBai);return it?traMenu('thong-ke',db):laSheet?traMenu('sheet-nhac',db):coMot(q,MENU['bai-giang'].tk)?traMenu('bai-giang',db):null}
+      else return null;
+      if(!A.length&&!B.length)return tra('kho',laSheet?'Không có bản nhạc phù hợp bộ lọc.':'Không có bài giảng phù hợp bộ lọc.',[laSheet?{text:'Mở Kho sheet nhạc',href:'#sheet-nhac'}:{text:'Mở Kho bài giảng',href:'#bai-giang'}]);
+    }else{
+      /* Tên nước ngoài: so không dấu, vì khách hay gõ "fur elise". Không áp dụng cho từ tiếng Việt có dấu trong câu. */
+      const q0={...q,dau:false},ngoaiNgu=c.filter(x=>!q.dau||!x.m||/[üéèç]/.test(q.goc));
+      if(!laBai||laSheet)B=loc5(sh.map(s=>{const t=tach(s.title+' '+s.composer),v=c.filter(x=>x.g.length>3||(x.g==='let'||x.g==='it'||x.g==='be')).length;
+        const trung=c.filter(x=>t.some(y=>y.g===x.g&&(ngoaiNgu.includes(x)||cung(q,x,y)))).length;
+        const chinh=tach(String(s.title).split(/[,(“]|\bOp\b|\bK\./)[0]),tenDu=chinh.length&&chuoi(q.t,chinh,q0)&&(chinh.length>1||chinh[0].g.length>5);
+        return{x:s,d:v&&trung/c.length>=.75&&c.some(x=>x.g.length>(laSheet?3:4)&&t.some(y=>y.g===x.g)||x.m&&t.some(y=>cung(q,x,y)))||(tenDu&&(chinh.length>1||c.length<2))?trung+(tenDu?5:0):0}})).filter(s=>ks(s.difficulty)&&(!nh.length||nh.includes(s.group))&&(!gi||s.key===gi));
+      if(!laSheet)A=loc5(bai.map(l=>({x:l,d:diemBai(q,c,[[l.title,5],[l.topic,4],[l.summary,2],[l.content,1]])})));
+      const co0=A.length;A=A.filter(l=>ks(l.difficulty)&&(!lv||l.level===lv));
+      if(co0&&!A.length&&!B.length)return tra('kho','Không có bài giảng phù hợp bộ lọc. Bạn thử bỏ bớt trình độ hoặc độ khó ở mục Bài giảng nhé.',[{text:'Mở Kho bài giảng',href:'#bai-giang'}]);
+      if(!A.length&&!B.length)return null}
+    const p=[],k=[];
+    if(A.length){p.push(`Có ${A.length} bài giảng phù hợp:\n`+ds(A,dBai,'bài'));k.push({text:'Mở Kho bài giảng',href:'#bai-giang'})}
+    if(B.length){const b=B.slice(0,5),f=b.filter(s=>/^https:\/\//.test(s.link||''));
+      p.push(`Có ${B.length} bản nhạc phù hợp:\n`+ds(B,dSheet,'bản')+(lv?'\nSheet nhạc xếp theo độ khó 1 đến 5, không chia theo trình độ.':'')+(f.length?'':'\nCác bản này hiện chưa có file để mở.'));
+      k.push({text:'Mở Kho sheet nhạc',href:'#sheet-nhac'},...f.map(s=>({text:'Mở sheet: '+s.title,href:s.link})))}
+    return tra('kho',p.join('\n\n'),k,A.slice(0,5).map(l=>({id:l.id,title:l.title})))}
+}
+
+/* ---------- Câu do quản trị viên dạy ----------
+ * Khớp mạnh (trước menu): trùng câu sau chuẩn hóa; hoặc giống từ 75% số từ nội dung (hệ số Dice, chung ít nhất 2 từ); hoặc có từ khóa từ 2 chữ trở lên.
+ *   Nếu menu khớp cụm dài hơn từ khóa thì nhường menu: từ khóa "đăng ký" không giành câu "đăng ký nghỉ học".
+ * Khớp yếu (sau kho): từ khóa 1 chữ (từ 3 chữ cái, không phải từ chung) và ít nhất một nửa số từ nội dung của câu hỏi nằm trong câu đã dạy.
+ * Loại nếu hai câu trái nhau (sáng/tối, cơ bản/nâng cao, số khác nhau...) hoặc câu hỏi nêu điều riêng (guitar, online...) mà câu đã dạy không nhắc tới. */
+const TRAI=[L('sáng,chiều,tối'),L('cơ bản,trung cấp,nâng cao'),L('online,trực tiếp'),L('người lớn,trẻ em'),L('nghỉ tết,nghỉ hè,nghỉ lễ'),L('học riêng,học nhóm'),L('mua đàn,thuê đàn')];
+const RIENG=[...NHAC_CU,...L('online,trực tuyến,tại nhà,từ xa,học thử,học bù,bảo lưu,miễn phí,giảm giá,ưu đãi,khuyến mãi,học bổng,hoàn tiền,hoàn phí,trả góp,chuyển khoản,chứng chỉ,nghỉ tết,nghỉ hè,nghỉ lễ,mua đàn,thuê đàn,giáo viên nước ngoài,nghỉ mấy,nghỉ bao nhiêu,tại sao,vì sao')];
+const cat=s=>String(s??'').split(';').map(x=>x.trim()).filter(Boolean);
+const duocPhep=(x,vai)=>{const r=cat(x.roles).map(chuan);return !r.length||r.includes(vai)||r.includes(chuan(VAI[vai]))||(vai==='an'&&r.includes('anonymus'))};
+const noiDung=q=>{const c=conLai(q,['tiền']);return new Set((c.length?c:q.t).map(x=>x.g))};
+function timDay(q,db,vai){let r=null;
+  for(const x of db.qa||[]){if(!String(x.answer??'').trim()||!duocPhep(x,vai))continue;
+    const h=doc(x.question),kws=cat(x.keywords),hk=doc([x.question,...kws].join(' ')),het=doc([x.question,...kws,x.answer].join(' ')),nap=(manh,dai,diem)=>{if(!r||manh>r.manh||(manh===r.manh&&diem>r.diem))r={x,manh,dai,diem}};
+    if(chuan(x.question)&&chuan(x.question)===chuan(q.goc)){nap(1,99,99);continue}
+    if(TRAI.some(g=>{const a=g.filter(p=>co(q,p)),b=g.filter(p=>co(hk,p));return a.length&&b.length&&!a.some(p=>b.includes(p))}))continue;
+    if(RIENG.some(p=>co(q,p)&&!co(het,p)))continue;
+    const a=noiDung(q),b=noiDung(h),chung=[...a].filter(w=>b.has(w)).length,dice=a.size+b.size?2*chung/(a.size+b.size):0,s=z=>z.t.filter(t=>/^\d/.test(t.g)).map(t=>t.g).sort().join();
+    if(dice>=.75&&chung>1&&s(q)===s(h)&&conLai(q).length&&conLai(h).length)nap(1,98,dice*10);
+    const kq=new Set([...b,...kws.flatMap(k=>tach(k).map(t=>t.g))]);
+    for(const k of kws){const t=tach(k,true),kd=t.some(w=>w.m);if(!t.length||!viTri(kd?q:{...q,dau:false},t))continue;
+      if(t.length>1&&conLai({t,dau:kd}).length+(t.length>2?1:0)>0||t.length>1&&!conLai({t,dau:kd}).length&&coMot({t,dau:kd},NGOAI))nap(1,t.length,t.length+dice);
+      else if(t.length===1&&t[0].g.length>2&&conLai({t,dau:kd}).length&&[...a].filter(w=>kq.has(w)).length>=a.size/2)nap(0,1,dice)}}
+  return r}
+
+/* ---------- Mã phụ huynh và tiến độ ---------- */
+const gonMa=ma=>String(ma??'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+/* Nhận PH_01, ph01, "PH 01", "ph-01". Không nhận số trần, không thêm bớt số 0. "PH 2 con" là phụ huynh có 2 con, không phải mã. */
+const maPH=s=>{const m=/(?:^|[^a-z0-9])ph([\s_.:#–—-]{0,3})(\d{1,6})(?![a-z0-9])(?!\s*(?:tuoi))/.exec(boDau(s));if(!m)return'';
+  return /^\s+$/.test(m[1])&&/^[1-9]$/.test(m[2])&&/^\s+(con|be|chau|em|dua)( |$)/.test(boDau(s).slice(m.index+m[0].length))?'':'PH_'+m[2]};
+const CON=L('con,bé,cháu,em,học sinh,học viên,con tôi,nhóc'),TD_RO=L('tiến độ,tiến bộ,học đến đâu,học tới đâu,học đến bài nào,học tới bài nào,học đến bài mấy,học tới bài mấy,học đến giai đoạn nào,học tới giai đoạn nào,học được mấy bài,học được bao nhiêu bài,học được những bài nào,kết quả học,tình hình học,báo cáo học tập,báo cáo tiến độ,học hành,đạt mấy bài,đạt bao nhiêu bài'),
+  TD_CON=L('học thế nào,học như thế nào,học ra sao,học sao rồi,học tốt không,học có tốt không,học ổn không,học có ổn không,học có tiến bộ,học bài gì,học bài nào,học bài mấy,học những gì rồi,học được gì,đang học gì,học xong bài,học giai đoạn nào,ở giai đoạn nào,kết quả của');
+const TU_HOC=L('tự học,đánh dấu bài,đánh dấu … đã học,bài đã học');
+const laTienDo=(q,vai)=>{if(coMot(q,TD_RO))return true;return coMot(q,vai==='hs'?['em','mình','tôi','con',...CON]:CON)&&coMot(q,TD_CON)&&!coMot(q,L('đăng ký,xin … nghỉ,nghỉ học,đổi lịch,lộ trình,test,kiểm tra,nên học,cần học,học phí'))};
+const CHI_XEM='Mình chỉ xem được học sinh thuộc mã PH đó, không tra theo tên học sinh hay mã học viên (HV).';
+const hoiMa=(dau='')=>tra('hoi_ma',dau+'Mã PH của bạn là gì? Bạn nhập giúp mình mã phụ huynh, ví dụ PH_01.');
+const traTienDo=(ma,q)=>tra('tien_do',`Mình tra tiến độ theo mã ${ma}.`+(/(^|[^a-z0-9])hv[\s_-]*\d/.test(boDau(q.goc))||q.dangTen?' '+CHI_XEM:''),[],[],{ma});
+
+/* ---------- Trả lời ---------- */
+const VI_DU={gv:'"bài hợp âm trung cấp"',tv:'"đăng ký học", "test trình độ"',hs:'"quãng 5 là gì", "sheet cổ điển dễ"',ph:'"đăng ký nghỉ", "tiến độ học của con"',an:'"đăng ký học", "lộ trình học"'};
+const CHAO=vai=>`Chào bạn, mình là AI chatbot của Lớp học piano. ${vai==='ph'?'Mình giúp bạn đăng ký nghỉ, đổi lịch, đăng ký học và xem tiến độ học của con theo mã phụ huynh (mã PH).':vai==='hs'?'Mình giúp bạn tìm bài giảng, sheet nhạc, xem lộ trình và làm test trình độ.':vai==='gv'?'Mình giúp bạn tra cứu nội dung trên website.':'Mình giúp bạn tìm bài giảng, sheet nhạc, xem lộ trình, làm test trình độ và hướng dẫn đăng ký.'} Bạn thử hỏi: ${VI_DU[vai]||VI_DU.an}.`;
+const CHAO_TK=L('xin chào,chào,hi,hello,helo,alo,hey'),CAM_ON=L('cảm ơn,cám ơn,thank,thanks,tạm biệt,bye'),GIOI_THIEU=L('bạn là ai,bạn tên gì,bạn tên là gì,tên bạn là gì,bạn làm được gì,bạn giúp được gì,giúp được gì,bạn có thể làm gì,bạn biết gì,hỏi được gì,bạn là robot,bạn là người,web này có gì,website có gì,website này có gì,trang này có gì');
+
+function noiDungKhac(q,db,vai,hocPhiMo){
+  const m=timMenu(q,hocPhiMo),d=timDay(q,db,vai),day=()=>tra('day',String(d.x.answer).trim());
+  /* Câu tìm bài ("bài hợp âm trung cấp") mà chỉ trúng từ khóa thì ưu tiên kho. */
+  if(d?.manh&&d.dai<98&&!m&&coMot(q,['bài','sheet','bản nhạc'])){const k=timKho(q,db);if(k?.loai==='kho')return k}
+  if(d?.manh&&!(m&&m.dai>d.dai))return day();
+  if(m)return m.id==='dang-ky?'?tra('menu','Bạn muốn đăng ký học hay đăng ký nghỉ, đổi lịch? Bạn chọn mục bên dưới, hoặc hỏi "đăng ký học" hay "đăng ký nghỉ" để mình hướng dẫn từng bước.',[{text:'Đăng ký học',href:'#dang-ky'},{text:'Nghỉ, đổi lịch',href:'#lich-hoc'}])
+    :traMenu(m.id,db,m.id==='kiem-tra'&&co(q,'đáp án')?'Mình không đưa đáp án bài test ở đây. Bạn làm bài xong sẽ xem được đáp án.\n':'');
+  return timKho(q,db)||(d?day():null)}
+
+function traLoi({cau,vai,db,hocPhiMo,ma,dangHoiMa}={}){
+  if(!coKhoa(VAI,vai||''))vai='an';db=db||{};
+  const q={...doc(cau),goc:String(cau??'').toLowerCase().normalize('NFC').trim()};
+  if(!q.t.length)return dangHoiMa&&vai==='ph'?hoiMa('Mình chưa thấy mã trong câu của bạn. '):tra('chao',CHAO(vai));
+  const mc=maPH(q.goc),td=laTienDo(q,vai),tuHoc=coMot(q,TU_HOC);
+  if(vai==='ph'){
+    const ma0=mc||(gonMa(ma)?maPH(ma)||String(ma).trim():'');
+    q.dangTen=/(^| )(tên là|tên)( |$)/.test(q.goc);
+    if(td&&!(tuHoc&&!mc))return ma0?traTienDo(ma0,q):hoiMa(/(^|[^a-z0-9])hv[\s_-]*\d/.test(boDau(q.goc))||q.dangTen?CHI_XEM+' ':'');
+    if(mc){ /* Câu có mã nhưng hỏi việc khác thì trả lời việc đó. */
+      const k=noiDungKhac(q,db,vai,hocPhiMo);if(k&&!(dangHoiMa&&k.loai==='kho'))return k;
+      if(!conLai(q,L('mã,số,thông tin,phụ huynh,kết quả,đúng')).filter(x=>!/^\d+$/.test(x.g)).length||(dangHoiMa&&!laNgoai(q)&&!coMot(q,HOC_PHI)))return traTienDo(mc,q);
+      return thieu()}
+    if(dangHoiMa){
+      if(coMot(q,L('không nhớ,quên,không biết,chưa có mã,không có mã,mất mã,lấy mã,mã … là gì,mã … ở đâu,mã gì')))return hoiMa(`Mình cần mã PH để tra tiến độ và không tự đoán mã. Nếu bạn chưa có hoặc quên mã, hãy liên hệ số ${SDT}. `);
+      if(coMot(q,L('không cần,thôi,bỏ qua'))&&conLai(q).length<2)return tra('chao','Dạ được. Bạn cần hỏi gì khác thì cứ nhắn mình nhé.');
+      const hoi=/\?/.test(q.goc)||coMot(q,L('gì,nào,đâu,bao nhiêu,mấy,thế nào,làm sao,có … không,được không,bài,sheet,muốn')),k=noiDungKhac(q,db,vai,hocPhiMo);
+      if(k&&(k.loai!=='kho'||hoi))return k;
+      if(laNgoai(q)||coMot(q,HOC_PHI)||(hoi&&!q.dangTen&&!/(^|[^a-z0-9])hv[\s_-]*\d/.test(boDau(q.goc))))return thieu();
+      if(!coMot(q,[...CHAO_TK,...CAM_ON])||conLai(q,[...CHAO_TK,...CAM_ON]).length)return hoiMa('Mình chưa thấy mã PH hợp lệ trong câu của bạn. '+CHI_XEM+' ')}
+  }else if((td&&!tuHoc)||mc){
+    const nguoiKhac=mc||/(^|[^a-z0-9])hv[\s_-]*\d/.test(boDau(q.goc))||coMot(q,L('học sinh,học viên,bạn … tên,tiến độ của bạn,tiến độ của bé,con tôi,cháu,bé'));
+    if(vai==='hs'&&td&&!nguoiKhac)return traMenu('lo-trinh',db);
+    if(td||!noiDungKhac(q,db,vai,hocPhiMo))return tra('menu','Mình chỉ tra được tiến độ của học sinh khi bạn chọn vai Phụ huynh và cung cấp mã PH (ví dụ PH_01). Nếu bạn muốn tự theo dõi các bài đã học, hãy đánh dấu bài ở mục Lộ trình.',[{text:'Mở Lộ trình học',href:'#lo-trinh'}])}
+  if(!conLai(q,[...CHAO_TK,...CAM_ON,'nhiều']).length||coMot(q,GIOI_THIEU)){
+    if(coMot(q,GIOI_THIEU))return tra('chao',CHAO(vai));
+    if(coMot(q,CAM_ON))return tra('chao','Không có gì ạ. Bạn cần hỏi gì thêm thì cứ nhắn mình nhé.');
+    if(coMot(q,CHAO_TK)&&!noiDungKhac(q,db,vai,hocPhiMo)&&q.t.length<7&&!laNgoai(q)&&!coMot(q,HOC_PHI))return tra('chao',CHAO(vai))}
+  return noiDungKhac(q,db,vai,hocPhiMo)||thieu()}
+
+/* ---------- Tóm tắt tiến độ: cách tính giống track() ---------- */
+function tienDo(ma,{students=[],progress=[],lessons=[],stages=[]}={}){const g=gonMa(ma);if(!g)return[];
+  const st=[...stages].sort((a,b)=>a.order-b.order);
+  return students.filter(x=>gonMa(x.ph)===g).map(x=>{const from=+(st.find(s=>s.id===x.start)?.order??0),cua=Object.fromEntries(progress.filter(p=>p.student===x.id).map(p=>[p.lesson,p])),ok=l=>cua[l.id]?.status==='Đã đạt';
+    const parts=st.filter(s=>+s.order>=from).map(s=>({s,a:lessons.filter(l=>l.stage===s.id).sort((a,b)=>a.order-b.order)})),all=parts.flatMap(p=>p.a),dat=all.filter(ok),nay=parts.find(p=>p.a.some(l=>!ok(l)));
+    return{ten:x.name,trangThai:x.status,dat:dat.length,tong:all.length,phanTram:all.length?Math.round(dat.length/all.length*100):0,giaiDoan:nay?tenGD(nay.s):all.length?'Đã hoàn thành lộ trình':'Chưa có bài trong lộ trình',
+      ganNhat:dat.map(l=>cua[l.id].date).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort().pop()||'',dangHoc:all.filter(l=>cua[l.id]?.status==='Đang học').map(l=>l.title)}})}
+const veTienDo=hv=>!(hv||[]).length?'Không tìm thấy mã phụ huynh này. Bạn kiểm tra lại mã giúp mình nhé.':'Tóm tắt tiến độ học:\n\n'+hv.map(h=>[`${h.ten}${h.trangThai?` (${h.trangThai})`:''}`,`- Đã đạt ${h.dat}/${h.tong} bài (${h.phanTram}%)`,`- Giai đoạn hiện tại: ${h.giaiDoan}`,`- Đang học: ${(h.dangHoc||[]).join('; ')||'chưa có bài nào được đánh dấu đang học'}`,`- ${h.ganNhat?'Đạt bài gần nhất: '+h.ganNhat.split('-').reverse().join('/'):'Chưa đạt bài nào'}`].join('\n')).join('\n\n');
+
+/* ---------- Câu hỏi tiềm năng để quản trị viên dạy: chỉ nêu câu hỏi, không kèm câu trả lời ---------- */
+const GOI_Y=[
+['Học phí bao nhiêu một tháng?','học phí;bao nhiêu tiền;giá bao nhiêu;chi phí;giá khóa học'],
+['Địa chỉ lớp học ở đâu?','địa chỉ;lớp ở đâu;lớp học ở đâu;trung tâm ở đâu;chi nhánh'],
+['Lớp có những khung giờ học nào?','giờ học;khung giờ;mấy giờ học;học giờ nào;giờ mở cửa'],
+['Bé mấy tuổi thì học piano được?','mấy tuổi;độ tuổi;bao nhiêu tuổi'],
+['Trung tâm có buổi học thử không?','học thử;buổi thử'],
+['Giáo viên của lớp là ai, có kinh nghiệm thế nào?','giáo viên là ai;tên giáo viên;giáo viên tên gì;ai dạy;kinh nghiệm;bằng cấp'],
+['Học viên có cần mua đàn ở nhà không, nên chọn đàn nào?','mua đàn;loại đàn;đàn nào;đàn điện;đàn cơ'],
+['Trung tâm có cho thuê đàn không?','thuê đàn'],
+['Nghỉ học thì có được học bù không?','học bù;bù buổi;dạy bù'],
+['Nghỉ học có được hoàn học phí không?','hoàn tiền;hoàn phí;hoàn học phí;trừ tiền'],
+['Trung tâm có luyện thi chứng chỉ piano không?','chứng chỉ;luyện thi;abrsm'],
+['Có lớp học online không?','học online;lớp online;trực tuyến;học từ xa'],
+['Một lớp có bao nhiêu học viên, có học riêng một thầy một trò không?','sĩ số;bao nhiêu học viên;học riêng;kèm riêng;học nhóm'],
+['Lớp nghỉ Tết từ ngày nào đến ngày nào?','nghỉ tết;lịch nghỉ tết'],
+['Mỗi tuần học mấy buổi, mỗi buổi bao nhiêu phút?','mấy buổi;bao nhiêu buổi;mấy phút'],
+['Người lớn chưa biết gì có học được không?','người lớn;người đi làm'],
+['Có ưu đãi hay giảm giá học phí không?','ưu đãi;giảm giá;khuyến mãi;học bổng'],
+['Đóng học phí bằng cách nào, có chuyển khoản được không?','chuyển khoản;thanh toán;đóng tiền;nộp tiền'],
+['Muốn bảo lưu khóa học thì làm thế nào?','bảo lưu;thôi học;nghỉ hẳn'],
+['Quên mã học viên hoặc mã phụ huynh thì lấy lại ở đâu?','quên mã;không nhớ mã;lấy mã;chưa có mã']];
+function goiYDay({db,asks,hocPhiMo}={}){db=db||{};const ra=[],thay=new Set();
+  const them=(question,keywords,nguon,vais)=>{const k=chuan(question);if(!k||thay.has(k))return;const nd=[...noiDung(doc(question))].sort().join();if(nguon==='AI gợi ý'&&ra.some(x=>[...noiDung(doc(x.question))].sort().join()===nd))return;if(vais.some(v=>traLoi({cau:question,vai:v,db,hocPhiMo}).loai!=='thieu'))return;thay.add(k);ra.push({question,keywords,nguon})};
+  /* Câu người dùng đã hỏi: xét theo đúng vai đã hỏi. Từ khóa gợi ý lấy từ nhóm câu quen giống câu đó, quản trị viên sửa lại được. */
+  for(const a of [...(asks||[])].sort((a,b)=>(+b.count||1)-(+a.count||1)||String(b.created||'').localeCompare(String(a.created||'')))){
+    const c=String(a.question??'').trim(),q=doc(c),v=Object.keys(VAI).find(k=>k===a.role||chuan(VAI[k])===chuan(a.role))||'an';
+    const nhom=GOI_Y.filter(x=>cat(x[1]).some(k=>co(q,k)));
+    them(c,nhom.length===1?nhom[0][1]:nhom.flatMap(x=>cat(x[1]).filter(k=>co(q,k))).join(';'),'Người dùng đã hỏi',[v])}
+  const moi=['ph','hs','tv','an'],st=[...(db.stages||[])].sort((a,b)=>a.order-b.order);
+  for(const[c,k]of GOI_Y)them(c,k,'AI gợi ý',moi);
+  if(st.length)them(`Học xong ${st.length} giai đoạn trong lộ trình mất bao lâu?`,'học xong mất bao lâu;lộ trình mất bao lâu;học bao lâu','AI gợi ý',moi);
+  for(const s of st.slice(0,2))them(`Giai đoạn "${s.title}" thường học trong bao lâu?`,`giai đoạn ${s.order} bao lâu;giai đoạn ${s.order} học trong bao lâu`,'AI gợi ý',moi);
+  for(const g of [...new Set((db.sheets||[]).map(s=>s.group).filter(Boolean))])them(`Trung tâm có nhận dạy riêng nhạc ${g.toLowerCase()} không?`,`dạy nhạc ${g.toLowerCase()};dạy riêng nhạc ${g.toLowerCase()}`,'AI gợi ý',moi);
+  if((db.sheets||[]).some(s=>!s.link))them('Bản nhạc ghi "Chưa có file" thì xin file sheet ở đâu?','xin file sheet;file sheet','AI gợi ý',moi);
+  return ra}
+
+return {VAI,THIEU,CHAO,chuan,maPH,gonMa,traLoi,tienDo,veTienDo,goiYDay};
 })();
 </script>
 <script>
@@ -239,18 +549,19 @@ const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c
 const LV=['Cơ bản','Trung cấp','Nâng cao'], GR=['Cổ điển','Hiện đại'], D=[1,2,3,4,5];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const live=!!(self.google?.script?.run||API_URL);
-const PRIV=['regs','students','progress'];
+const PRIV=['regs','students','progress','asks'];
 const clone=o=>JSON.parse(JSON.stringify(o));
-let db={lessons:[],sheets:[],stages:[],questions:[]}, token='', done=store.get('piano-done',{}), quiz={at:-1,ans:{}}, group='';
+let db={lessons:[],sheets:[],stages:[],questions:[],qa:[],asks:[]}, token='', done=store.get('piano-done',{}), quiz={at:-1,ans:{}}, group='', hocPhiMo=false;
 
 /* ---------- Kết nối dữ liệu: Apps Script hoặc bản xem thử ---------- */
 /* Học viên mẫu, chỉ dùng trong bản xem thử; không nạp vào website thật. */
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return day(d)};
 const day=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const DEMO=()=>{const students=[['h1','Học viên mẫu A','s1',7,1,6],['h2','Học viên mẫu B','s3',4,2,3],['h3','Học viên mẫu C','s1',2,1,41]].map(([id,name,start])=>({id,name,guardian:'',email:'',start,status:'Đang học',note:'',reg:''}));
+const DEMO=()=>{const students=[['h1','Học viên mẫu A','s1','PH_01'],['h2','Học viên mẫu B','s3','PH_01'],['h3','Học viên mẫu C','s1','PH_02']].map(([id,name,start,ph])=>({id,name,guardian:'',email:'',start,status:'Đang học',note:'',reg:'',ph}));
   const mk=(st,from,n,doing,last,gap)=>SEED.lessons.slice(from,from+n+doing).map((l,i)=>({id:st+'_'+l.id,student:st,lesson:l.id,status:i<n?'Đã đạt':'Đang học',date:ago(i<n?last+(n-1-i)*gap:1)}));
   return{students,progress:[...mk('h1',0,7,1,6,8),...mk('h2',6,4,2,3,10),...mk('h3',0,2,1,41,9)]}};
-const demoDb=()=>({regs:[],...DEMO(),...clone(SEED),...store.get('piano-demo',{})});
+/* Học viên mẫu đã lưu từ bản cũ chưa có Mã PH: lấy lại mã của mẫu. */
+const demoDb=()=>{const m=DEMO(),d={regs:[],qa:[],asks:[],...m,...clone(SEED),...store.get('piano-demo',{})};for(const x of d.students)x.ph??=m.students.find(y=>y.id===x.id)?.ph??'';return d};
 async function api(action,data={}){
   let r;
   if(self.google?.script?.run) r=JSON.parse(await new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no).api(JSON.stringify({action,token,...data}))));
@@ -263,7 +574,9 @@ async function api(action,data={}){
     if(action==='register') d.regs.push({...item,id:'r'+Date.now(),status:'Mới',created:new Date().toISOString()});
     if(action==='save'){item.id=item.id||'x'+Date.now();const i=d[kind].findIndex(x=>x.id===item.id);i<0?d[kind].push(item):d[kind][i]=item;r.item=item}
     if(action==='remove'){d[kind]=d[kind].filter(x=>x.id!==id);if(kind==='students')d.progress=d.progress.filter(x=>x.student!==id)}
-    if(!['load','regs','login'].includes(action)){const o=store.get('piano-demo',{}),k=action==='register'?'regs':kind;o[k]=d[k];if(k==='students')o.progress=d.progress;store.set('piano-demo',o)}
+    if(action==='tiendo'){r.hocVien=BOT.tienDo(data.ma,d);if(!r.hocVien.length)throw Error('Không tìm thấy mã phụ huynh này. Bạn kiểm tra lại mã giúp mình nhé.')}
+    if(action==='ask'){const q=BOT.chuan(data.cau),a=d.asks.find(x=>BOT.chuan(x.question)===q);a?a.count=String(+a.count+1):d.asks.push({id:'a'+Date.now(),created:new Date().toISOString(),role:data.vai,question:data.cau,count:'1'})}
+    if(!['load','regs','login','tiendo'].includes(action)){const o=store.get('piano-demo',{}),k=action==='register'?'regs':action==='ask'?'asks':kind;o[k]=d[k];if(k==='students')o.progress=d.progress;store.set('piano-demo',o)}
   }
   if(r.error) throw Error(r.error);
   return r;
@@ -372,7 +685,7 @@ $('lh-list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d
 /* Repo này công khai: KHÔNG ghi tên học sinh, lịch học hay học phí vào đây. Khi hv để trống, mục Học phí được ẩn.
    hv: [Mã HV, Họ tên, Trình độ, Mã PH, Trạng thái]; lich: {Mã HV: [các Thứ]}; dk: [Mã HV, Ngày xin nghỉ, Loại đăng ký, Ngày học mới];
    gia: {Trình độ: VND/buổi}; le: [ngày nghỉ lễ]. */
-{const HP={gia:{},hv:[],lich:{},dk:[],le:[]};
+{const HP={gia:{},hv:[],lich:{},dk:[],le:[]};hocPhiMo=!!HP.hv.length;
 if(!HP.hv.length){document.querySelector('nav a[href="#hoc-phi"]').hidden=true;$('hp-form').style.display='none';$('hoc-phi').querySelector('.head p').textContent='Mục này chưa mở.'}
 /* Số buổi = số ngày học theo thời khóa biểu trong tháng, trừ buổi rơi vào ngày nghỉ lễ và buổi có đăng ký "Nghỉ học".
    Xin nghỉ vào ngày lễ không trừ thêm, vì đã trừ ngày lễ.
@@ -403,13 +716,13 @@ const lv=['level','Trình độ',LV],df=['difficulty','Độ khó (1 đến 5)',
 const STF=['staff','Khuông nhạc minh họa (ví dụ treble:C4,E4 hoặc bass:C3+E3+G3)'];
 const KINDS={
  regs:{t:'Đăng ký',f:[tx('name','Họ tên học viên'),tx('age','Tuổi'),tx('guardian','Phụ huynh'),tx('email','Email'),tx('phone','Điện thoại'),tx('level','Trình độ'),tx('time','Thời gian có thể học'),tx('goal','Mục tiêu'),tx('note','Ghi chú','area'),tx('status','Trạng thái',['Mới','Đã liên hệ','Đã xếp lớp','Không học'])]},
- students:{t:'Học viên',f:[tx('name','Họ tên học viên','req'),tx('guardian','Phụ huynh'),tx('email','Email'),tx('start','Bắt đầu từ giai đoạn','stages'),tx('status','Trạng thái',['Đang học','Tạm nghỉ','Đã nghỉ']),tx('note','Nhận xét của giáo viên','area')]},
+ students:{t:'Học viên',f:[tx('name','Họ tên học viên','req'),tx('guardian','Phụ huynh'),tx('ph','Mã phụ huynh (Mã PH), ví dụ PH_01'),tx('email','Email'),tx('start','Bắt đầu từ giai đoạn','stages'),tx('status','Trạng thái',['Đang học','Tạm nghỉ','Đã nghỉ']),tx('note','Nhận xét của giáo viên','area')]},
  lessons:{t:'Bài giảng',f:[tx('title','Tên bài','req'),lv,tx('topic','Chủ đề','req'),df,tx('stage','Giai đoạn trong lộ trình','stages'),tx('order','Thứ tự trong giai đoạn','num'),tx('summary','Tóm tắt'),tx('content','Nội dung (mỗi dòng một đoạn, bắt đầu bằng "- " để tạo gạch đầu dòng)','area'),STF,tx('link','Link tài liệu hoặc video (https://)','url')]},
  sheets:{t:'Sheet nhạc',f:[tx('title','Tên bản nhạc','req'),tx('composer','Tác giả','req'),tx('group','Nhóm',GR),df,tx('key','Giọng'),tx('note','Ghi chú'),tx('link','Link file sheet (https://)','url')]},
  stages:{t:'Lộ trình',f:[tx('order','Thứ tự','num'),tx('title','Tên giai đoạn','req'),lv,tx('goal','Mục tiêu','area')]},
  questions:{t:'Câu hỏi test',f:[tx('text','Câu hỏi','req'),lv,STF,tx('a','Đáp án 1','req'),tx('b','Đáp án 2','req'),tx('c','Đáp án 3'),tx('d','Đáp án 4'),tx('correct','Đáp án đúng',[1,2,3,4])]}};
 let tab='regs',stu='',sort='n',queue=Promise.resolve();
-const tabsBar=()=>`<div class="tabs">${Object.entries(KINDS).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${v.t} (${(db[k]||[]).length})</button>`).join('')}</div>`;
+const tabsBar=()=>`<div class="tabs">${Object.entries(KINDS).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${v.t} (${(db[k]||[]).length})</button>`).join('')}<button data-tab="day" aria-pressed="${tab==='day'}">Dạy chatbot (${db.asks.length})</button></div>`;
 
 /* ---------- Tiến độ theo học viên ---------- */
 const vd=d=>/^\d{4}-\d\d-\d\d$/.test(d)?d.split('-').reverse().join('/'):'';
@@ -427,7 +740,7 @@ function allStudents(){const T=db.students.map(track),act=T.filter(k=>k.x.status
   <label style="display:block;max-width:300px;margin-bottom:14px"><span>Sắp xếp</span><select id="stsort">${opts([['n','Theo tên'],['p','Tiến độ thấp trước'],['l','Lâu chưa đạt bài mới trước']])}</select></label><div class="list">${T.map(k=>`<div class="st"><div><h3>${esc(k.x.name)}</h3><p>${esc(k.x.status)}</p></div><div><div class="pb"><b>${pct(k)}%</b><span>${k.n}/${k.t} bài đã đạt</span></div>${bar(k.n,k.t)}</div><p>${k.now?`Giai đoạn ${esc(k.now.s.order)}: ${esc(k.now.s.title)}`:k.t?'Đã hoàn thành lộ trình':'Chưa có bài trong lộ trình'}<br>${k.last?'Đạt bài gần nhất: '+vd(k.last):'Chưa đạt bài nào'}</p><button data-stu="${esc(k.x.id)}">Xem và đánh dấu</button></div>`).join('')}</div>`:none('Chưa có học viên. Thêm mới, hoặc chuyển từ mục Đăng ký.')}`}
 function oneStudent(){const k=track(db.students.find(x=>x.id===stu)),x=k.x,row=(t,o)=>`<div class="pb"><span>${esc(t)}</span><span>${o.n}/${o.t}</span></div>${bar(o.n,o.t)}`;
   return`<div class="row"><button data-stu="">Tất cả học viên</button><button data-edit="${esc(x.id)}">Sửa hồ sơ</button><button data-del="${esc(x.id)}">Xóa</button></div><div class="msg" id="am" style="margin-top:12px" role="status"></div>
-  <h2 style="margin:24px 0 4px">${esc(x.name)}</h2><p class="mute">${esc(x.status)}${x.guardian?' · Phụ huynh: '+esc(x.guardian):''}</p>
+  <h2 style="margin:24px 0 4px">${esc(x.name)}</h2><p class="mute">${esc(x.status)}${x.guardian?' · Phụ huynh: '+esc(x.guardian):''}${x.ph?' · Mã PH: '+esc(x.ph):''}</p>
   <div class="kpi"><div><b>${pct(k)}%</b>${k.n}/${k.t} bài đã đạt</div><div><b>${k.now?esc(k.now.s.order)+'/'+k.parts.length:k.t?'Xong':'0'}</b>${k.now?esc(k.now.s.title):'lộ trình'}</div><div><b>${k.dates.filter(d=>d>ago(30)).length}</b>bài đạt trong 30 ngày qua${k.last?'<br><span class="mute">Gần nhất: '+vd(k.last)+'</span>':''}</div></div>
   <div class="charts"><div class="ch"><h3>Theo giai đoạn</h3>${k.inn.map(p=>row(p.s.order+'. '+p.s.title,p)).join('')}</div><div class="ch"><h3>Theo chủ đề</h3>${k.topics.map(t=>row(t.name,t)).join('')}</div></div>
   ${x.note?`<h3>Nhận xét của giáo viên</h3><p style="white-space:pre-line;margin-bottom:20px">${esc(x.note)}</p>`:''}<h3>Đánh dấu lộ trình</h3><p class="mute">Thay đổi được lưu ngay khi chọn.</p>
@@ -442,6 +755,7 @@ function mark(el){const l=el.dataset.mark,s=stu,id=s+'_'+l,isDate=el.type==='dat
 async function admin(){const A=$('admin');troLy();
   if(!token){A.innerHTML=`<form id="login" class="ed" style="max-width:380px">${live?'<label><span>Mật khẩu giáo viên</span><input type="password" id="pw" required autocomplete="current-password"></label>':'<p>Bản xem thử không cần mật khẩu. Thay đổi chỉ lưu trên trình duyệt này.</p>'}<div><button class="pri">Vào quản trị</button></div><div class="msg" id="lm" role="status"></div></form>`;
     $('login').onsubmit=async e=>{e.preventDefault();$('lm').textContent='Đang kiểm tra…';try{token=(await api('login',{password:$('pw')?.value})).token;await priv();admin();if(veTroLy){veTroLy=false;nav('tro-ly')}}catch(x){token='';$('lm').textContent=x.message}};return}
+  if(tab==='day')return veDay();
   if(tab==='students'){A.innerHTML=tabsBar()+(db.students.some(x=>x.id===stu)?oneStudent():allStudents());if($('stsort'))$('stsort').value=sort;return}
   const K=KINDS[tab],a=[...(db[tab]||[])];tab==='lessons'?a.sort(stageOrder):tab==='stages'?a.sort(by('order')):tab==='regs'&&a.sort((x,y)=>String(y.created).localeCompare(x.created));
   const empty=live&&!db.lessons.length&&!db.sheets.length&&!db.stages.length&&!db.questions.length;
@@ -453,23 +767,90 @@ function edit(id,pre={}){const K=KINDS[tab],kind=tab,x=db[kind].find(i=>i.id===i
   $('ed').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.pri');b.disabled=true;$('em').textContent='Đang lưu…';
     try{const r=await api('save',{kind,item:{...x,...Object.fromEntries(new FormData(e.target))}}),i=db[kind].findIndex(y=>y.id===r.item.id);i<0?db[kind].push(r.item):db[kind][i]=r.item;dlg.close();draw()}catch(z){$('em').textContent='Chưa lưu được: '+z.message;b.disabled=false}}}
 
+/* ---------- Dạy chatbot (dành cho quản trị viên) ---------- */
+const VAI_BOT=['ph','hs','tv','an'], tach=s=>String(s||'').split(/[;,\n]/).map(x=>x.trim()).filter(Boolean);
+/* nhap: chữ đang gõ dở theo từng câu, để vẽ lại tab không làm mất. dangLuu: chống gửi hai lần. */
+let nhap={};const dangLuu=new Set();
+const docDay=f=>{const d=new FormData(f);return{question:d.get('question').trim(),answer:d.get('answer'),keywords:d.get('keywords'),vai:d.getAll('vai')}};
+const khoa=q=>BOT.chuan(q)||q, askCua=q=>db.asks.filter(a=>khoa(a.question)===khoa(q));
+function formDay(k,x,{id='',hoi=true,bo=false}={}){const v=nhap[k]||{...x,vai:tach(x.roles).length?tach(x.roles):VAI_BOT};
+  return`<form class="ed" data-dk="${esc(k)}" data-id="${esc(id)}">${hoi?`<label><span>Câu hỏi *</span><input name="question" required maxlength="300" value="${esc(v.question)}"></label>`:`<input type="hidden" name="question" value="${esc(x.question)}">`}<label><span>Câu trả lời *</span><textarea name="answer" rows="3" required maxlength="2000">${esc(v.answer)}</textarea></label><label><span>Từ khóa * (cách nhau bằng dấu ;)</span><input name="keywords" required maxlength="300" value="${esc(v.keywords)}"></label><fieldset><legend>Vai được trả lời</legend><div class="row" style="gap:0 20px">${VAI_BOT.map(r=>`<label class="row" style="min-height:44px"><input type="checkbox" style="margin:0" name="vai" value="${r}" ${v.vai.includes(r)?'checked':''}>${esc(BOT.VAI[r])}</label>`).join('')}</div></fieldset><div class="row"><button class="pri">${id?'Lưu':'Dạy chatbot'}</button>${bo?`<button type="button" data-bo="${esc(x.question)}">Bỏ qua</button>`:''}</div><div class="msg" role="status"></div></form>`}
+const LUU_Y='Câu trả lời hiện công khai trong chatbot. Không ghi thông tin riêng của học viên, phụ huynh.';
+function veDay(){const A=$('admin'),cu=[...A.querySelectorAll('.day')],mo=new Set(cu.filter(d=>d.open).map(d=>d.dataset.k)),el=document.activeElement,fk=A.contains(el)&&el.name&&el.form?.dataset.dk,at=fk&&el.type!=='checkbox'?[el.selectionStart,el.selectionEnd]:null;
+  const G=BOT.goiYDay({db,asks:db.asks,hocPhiMo}),muc=(k,t,phu,form,m)=>`<details class="day" data-k="${esc(k)}" ${m||mo.has(k)||nhap[k]?'open':''}><summary>${esc(t)}${phu?`<small>${esc(phu)}</small>`:''}</summary>${form}</details>`;
+  A.innerHTML=tabsBar()+`<p class="msg" style="max-width:820px"><b>Phần dành cho quản trị viên.</b> ${LUU_Y}</p><div class="msg" id="am" style="margin-top:12px;max-width:820px" role="status" tabindex="-1"></div>
+  <h3 style="margin-top:28px">AI hỏi quản trị viên (${G.length})</h3><p class="mute" style="margin-bottom:8px">Chatbot chưa trả lời được các câu này. Mở từng câu để trả lời, chatbot sẽ dùng ngay khi có người hỏi.</p>
+  <div class="list">${G.map((g,i)=>{const a=askCua(g.question),k=khoa(g.question);return muc(k,g.question,[g.nguon,a.length&&[...new Set(a.map(x=>BOT.VAI[x.role]||x.role))].join(', '),a.length&&a.reduce((n,x)=>n+(+x.count||1),0)+' lần'].filter(Boolean).join(' · '),formDay(k,g,{hoi:false,bo:a.length}),!cu.length&&!i)}).join('')||none('Hiện không còn câu nào cần dạy.')}</div>
+  <h3 style="margin-top:36px">Đã dạy (${db.qa.length})</h3><div class="list">${muc('+moi','Thêm câu mới','',formDay('+moi',{}))}${db.qa.map(x=>`<div class="adm"><div><b>${esc(x.question)}</b><p>${esc(x.answer)}</p><p>${esc(`Từ khóa: ${tach(x.keywords).join('; ')||'chưa có'} · Vai: ${tach(x.roles).map(v=>BOT.VAI[v]||v).join(', ')||'tất cả'}`)}</p></div><div class="row"><button data-sua="${esc(x.id)}" aria-label="Sửa: ${esc(x.question)}">Sửa</button><button data-del="${esc(x.id)}">Xóa</button></div></div>`).join('')}</div>`;
+  A.querySelector('.tabs').scrollLeft=1e4; /* tab cuối hàng, trên điện thoại phải cuộn mới thấy */
+  if(fk){const e=A.querySelector(`form[data-dk="${CSS.escape(fk)}"]`)?.elements[el.name];if(e?.focus){e.focus({preventScroll:true});if(at)e.setSelectionRange(...at)}}}
+function suaDay(id){const x=db.qa.find(y=>y.id===id);if(x)open('Sửa câu đã dạy',`<p class="mute">${LUU_Y}</p>${formDay('+sua',x,{id})}`)}
+/* Vẽ lại tab nếu vẫn đang mở, rồi báo kết quả; không cướp con trỏ khi người dùng đang gõ ô khác. */
+const baoDay=t=>{if(tab!=='day')return;veDay();$('am').textContent=t;if(document.activeElement===document.body)$('am').focus()};
+const xoaAsk=async q=>{for(const a of askCua(q)){await api('remove',{kind:'asks',id:a.id});db.asks=db.asks.filter(x=>x.id!==a.id)}};
+async function luuDay(f){const k=f.dataset.dk,x=docDay(f),tu=tach(x.keywords),noi=t=>(f.isConnected?f.querySelector('[role=status]'):$('am')||{}).textContent=t;
+  if(dangLuu.has(k))return;
+  if(!x.question||!x.answer.trim()||!tu.length)return noi('Hãy nhập đủ câu hỏi, câu trả lời và từ khóa.');
+  if(!x.vai.length)return noi('Chọn ít nhất một vai được trả lời.');
+  const b=f.querySelector('.pri');dangLuu.add(k);b.disabled=true;noi('Đang lưu…');
+  try{const{item}=await api('save',{kind:'qa',item:{...db.qa.find(y=>y.id===f.dataset.id),question:x.question,keywords:tu.join(';'),answer:x.answer.trim(),roles:x.vai.length===VAI_BOT.length?'':x.vai.join(';'),updated:new Date().toISOString()}}),i=db.qa.findIndex(y=>y.id===item.id);
+    i<0?db.qa.push(item):db.qa[i]=item;delete nhap[k];if(k==='+sua'&&f.isConnected)dlg.close();
+    let t=traLoi(item.question,x.vai[0]).loai==='day'?'Đã lưu. Chatbot dùng được câu trả lời này ngay.':'Đã lưu, nhưng khi hỏi thử đúng câu này chatbot vẫn trả lời khác. Hãy sửa lại từ khóa cho sát câu hỏi hơn.';
+    try{await xoaAsk(item.question)}catch(z){t+='\nChưa xóa được câu này khỏi danh sách người dùng đã hỏi: '+z.message}
+    baoDay(t)}
+  catch(z){noi('Chưa lưu được: '+z.message)}
+  dangLuu.delete(k);b.disabled=false}
+async function boQua(b){const q=b.dataset.bo;b.disabled=true;try{await xoaAsk(q);delete nhap[khoa(q)];baoDay('Đã bỏ qua câu hỏi.')}catch(x){b.disabled=false;$('am').textContent='Chưa bỏ qua được: '+x.message;$('am').scrollIntoView({block:'nearest'})}}
+document.addEventListener('submit',e=>{if(e.target.dataset.dk){e.preventDefault();luuDay(e.target)}});
+$('admin').addEventListener('input',e=>{const f=e.target.form;if(f?.dataset.dk)nhap[f.dataset.dk]=docDay(f)});
+
+/* ---------- AI chatbot: chọn vai, hội thoại ---------- */
+/* Vai Giáo viên dùng trợ lý tra cứu bên dưới (hoi, guiHoi). Các vai khác dùng BOT (tin, guiBot). Hai hội thoại tách nhau.
+   maPh chỉ nằm trong bộ nhớ: KHÔNG đưa vào localStorage, URL hay snapshot. luot tăng khi đổi vai hoặc xóa hội thoại, để bỏ câu trả lời về muộn. */
+let vai='',tin=[],dangCho=false,maPh='',dangHoiMa=false,luot=0;
+const HOI_NHANH={ph:['Đăng ký nghỉ học thế nào?','Làm sao để đổi lịch học?','Xem tiến độ học của con','Học phí tháng này bao nhiêu?'],hs:['Có bài nào về hợp âm?','Sheet nhạc dễ cho người mới','Lộ trình học gồm những gì?','Đăng ký nghỉ học thế nào?'],tv:['Đăng ký học thế nào?','Lộ trình học gồm những gì?','Test trình độ ở đâu?','Đăng ký nghỉ học thế nào?'],an:['Đăng ký học thế nào?','Test trình độ ở đâu?','Có bài nào về hợp âm?','Sheet nhạc dễ cho người mới']};
+$('tl-vai').innerHTML=[...VAI_BOT,'gv'].map(v=>`<button type="button" data-vai="${v}" aria-pressed="false">${esc(BOT.VAI?.[v])}</button>`).join('');
+const traLoi=(cau,v,o={})=>BOT.traLoi({cau,vai:v,db:{lessons:db.lessons,sheets:db.sheets,stages:db.stages,questions:db.questions,qa:db.qa},hocPhiMo,ma:'',dangHoiMa:false,...o});
+const hoiNhanh=()=>HOI_NHANH[vai].filter(q=>(hocPhiMo||!/học phí/i.test(q))&&traLoi(q,vai).loai!=='thieu');
+const veLink=l=>/^#[\w-]+$/.test(l.href)?`<a href="${esc(l.href)}">${esc(l.text)}</a>`:link(l.href)?`<a target="_blank" rel="noopener" href="${esc(l.href)}">${esc(l.text)}</a>`:'';
+const veTin=m=>m.role==='user'?`<div class="me">${esc(m.text)}</div>`:`<div class="ai"><small>AI chatbot</small>${esc(m.text)}${m.links?.length?`<div class="row">${m.links.map(veLink).join('')}</div>`:''}${m.lessons?.length?`<div class="row">${m.lessons.map(l=>`<button data-lesson="${esc(l.id)}">Mở bài: ${esc(l.title)}</button>`).join('')}</div>`:''}</div>${m.ghi?`<div class="msg">${esc(m.ghi)}</div>`:''}`;
+function xoaChat(){luot++;hoi=[];tin=[];maPh='';dangHoiMa=dangCho=false;if(vai!=='gv')$('tl-q').value=''}
+/* Khi trợ lý giáo viên đang trả lời thì chưa đổi vai được, để câu trả lời không rơi vào hội thoại khác. */
+function chonVai(v){if(v===vai||dangHoi)return;vai=v;xoaChat();$('tl-q').value='';troLy();if(!$('tl-box').hidden)$('tl-q').focus()}
+async function guiBot(q){q=q.trim();if(!q||!vai||vai==='gv'||dangCho)return;const l=luot,v=vai;let m,r;
+  tin.push({role:'user',text:q});$('tl-q').value='';
+  try{r=traLoi(q,v,{ma:maPh,dangHoiMa});dangHoiMa=r.loai==='hoi_ma';m={text:r.text,links:r.links,lessons:(r.lessons||[]).filter(x=>db.lessons.some(y=>y.id===x.id)).slice(0,8)};
+    if(r.loai==='tien_do'){dangCho=true;xemChat();const ma=r.ma||maPh,{hocVien}=await api('tiendo',{ma});if(l!==luot)return;maPh=ma;m.text=BOT.veTienDo(hocVien)}}
+  catch(x){if(l!==luot)return;const mang=x instanceof TypeError||x instanceof SyntaxError,sai=!mang&&/mã phụ huynh/i.test(x.message);if(sai)maPh='';dangHoiMa=!maPh&&r?.loai==='tien_do';
+    m={text:sai?x.message+'\nMã phụ huynh (Mã PH) của bạn là gì?':'Chưa trả lời được: '+(mang?'không kết nối được máy chủ. Bạn thử lại sau nhé.':x.message)}}
+  dangCho=false;tin.push(m);xemChat();
+  /* Bỏ mã PH khỏi câu chuyển cho quản trị viên. */
+  if(r?.loai==='thieu')api('ask',{vai:v,cau:q.replace(/\bph[\s_.-]*\d+\b/gi,'').replace(/\s+/g,' ').trim()||'Mã phụ huynh'}).then(()=>{if(token)priv().then(admin).catch(()=>{})},()=>{m.ghi='Câu hỏi này chưa chuyển được tới quản trị viên. Bạn nên gọi số 02583888444 để được tư vấn.';if(l===luot)xemChat()})}
+const xemChat=()=>{troLy();$('tl-form').scrollIntoView({block:'nearest'})};
+/* Mọi cách gửi đều đi qua đây; chưa chọn vai thì không gửi. */
+const gui=q=>{if(vai==='gv'){if(live&&token)guiHoi(q)}else if(vai)guiBot(q)};
+
 /* ---------- Trợ lý tra cứu cho giáo viên ---------- */
 /* Trang này chỉ gửi câu hỏi tới Apps Script. API key nằm trong Script Properties, KHÔNG ghi key vào file này. */
 let hoi=[],dangHoi=false,veTroLy=false;
 const GOI_Y=['Có bài nào về hợp âm ở trình độ Trung cấp?','Các bài độ khó 1 cho người mới bắt đầu','Bài Quãng dạy những gì?'];
-function troLy(){$('nav-tl').hidden=!token;const ok=live&&token;$('tl-box').hidden=!ok;$('tl-off').hidden=!!ok;
-  if(!ok){$('tl-off').innerHTML=live?'Đăng nhập giáo viên để dùng trợ lý.\n<a href="#quan-tri" data-tl-login>Đăng nhập</a>':'Trợ lý chưa hoạt động trong bản xem thử, vì website chưa nối với Apps Script.';return}
+function troLy(){const gv=vai==='gv',ok=gv?live&&token:vai;
+  $('tl-mota').textContent=gv?'Dành cho giáo viên. Trợ lý chỉ đọc kho bài giảng, không xem được thông tin học viên. Câu trả lời do AI soạn, hãy mở bài để kiểm tra lại.':'Hỏi về bài giảng, sheet nhạc, lộ trình, đăng ký học, nghỉ học, đổi lịch. Chatbot trả lời tự động theo thông tin trên website.';
+  $('tl-vai').querySelectorAll('button').forEach(b=>{const c=b.dataset.vai===vai;b.setAttribute('aria-pressed',c);b.className=c?'pri':'';b.disabled=dangHoi});
+  $('tl-box').hidden=!ok;$('tl-off').hidden=!gv||!!ok;$('tl-q').disabled=!ok;$('tl-send').disabled=!ok||(gv?dangHoi:dangCho);$('tl-new').disabled=gv&&dangHoi;
+  $('tl-q').placeholder=gv?'Ví dụ: Có bài nào về hợp âm ở trình độ Trung cấp?':'Ví dụ: Đăng ký nghỉ học thế nào?';
+  if(!ok){$('tl-log').innerHTML='';if(gv)$('tl-off').innerHTML=live?'Đăng nhập giáo viên để dùng trợ lý.\n<a href="#quan-tri" data-tl-login>Đăng nhập</a>':'Trợ lý chưa hoạt động trong bản xem thử, vì website chưa nối với Apps Script.';return}
+  if(!gv){$('tl-log').innerHTML=[{text:BOT.CHAO(vai)},...tin].map(veTin).join('')+(dangCho?'<div class="ai mute">Đang tra cứu…</div>':'')+(tin.length?'':`<div class="row">${hoiNhanh().map(g=>`<button data-goiy="${esc(g)}">${esc(g)}</button>`).join('')}</div>`);return}
   $('tl-log').innerHTML=hoi.map(m=>m.role==='user'?`<div class="me">${esc(m.text)}</div>`:`<div class="ai">${esc(m.text)}${m.lessons?.length?`<div class="row">${m.lessons.map(l=>`<button data-lesson="${esc(l.id)}">Mở bài: ${esc(l.title)}</button>`).join('')}</div>`:''}</div>`).join('')
-    +(dangHoi?'<div class="ai mute">Đang tra cứu…</div>':'')+(hoi.length?'':`<div class="row">${GOI_Y.map(g=>`<button data-goiy="${esc(g)}">${esc(g)}</button>`).join('')}</div>`);
-  $('tl-send').disabled=$('tl-new').disabled=dangHoi}
+    +(dangHoi?'<div class="ai mute">Đang tra cứu…</div>':'')+(hoi.length?'':`<div class="row">${GOI_Y.map(g=>`<button data-goiy="${esc(g)}">${esc(g)}</button>`).join('')}</div>`)}
 async function guiHoi(q){q=q.trim();if(!q||dangHoi)return;hoi=hoi.filter(m=>!m.loi);hoi.push({role:'user',text:q});dangHoi=true;$('tl-q').value='';troLy();$('tl-form').scrollIntoView({block:'nearest'});
   let r;try{r=await api('chat',{messages:hoi.map(({role,text})=>({role,text}))});dangHoi=false;hoi.push({role:'assistant',text:r.text,lessons:(r.lessons||[]).filter(l=>db.lessons.some(x=>x.id===l.id)).slice(0,8)})}
   catch(x){dangHoi=false;hoi.pop();hoi.push({role:'assistant',loi:1,text:'Chưa trả lời được: '+((x instanceof TypeError||x instanceof SyntaxError)?'không kết nối được máy chủ.':x.message)+'\nCâu hỏi vẫn còn trong ô nhập, bạn có thể gửi lại.'});if(!$('tl-q').value)$('tl-q').value=q}
   troLy();$('tl-form').scrollIntoView({block:'nearest'})}
-$('tl-form').onsubmit=e=>{e.preventDefault();guiHoi($('tl-q').value)};
-$('tl-q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();guiHoi(e.target.value)}};
-$('tl-new').onclick=()=>{hoi=[];troLy();$('tl-q').focus()};
-$('tro-ly').addEventListener('click',e=>{const g=e.target.closest('[data-goiy]');if(g)guiHoi(g.dataset.goiy);if(e.target.closest('[data-tl-login]'))veTroLy=true});
+$('tl-form').onsubmit=e=>{e.preventDefault();gui($('tl-q').value)};
+$('tl-q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();gui(e.target.value)}};
+$('tl-new').onclick=()=>{xoaChat();troLy();$('tl-q').focus()};
+$('tro-ly').addEventListener('click',e=>{const g=e.target.closest('[data-goiy]');if(g)gui(g.dataset.goiy);if(e.target.closest('[data-tl-login]'))veTroLy=true});
 
 /* ---------- Điều hướng, sự kiện ---------- */
 function topics(){const v=$('lt').value;$('lt').innerHTML=opts([...new Set(db.lessons.map(l=>l.topic))],'Tất cả');$('lt').value=v;if(!$('lt').value)$('lt').value=''}
@@ -488,15 +869,16 @@ document.addEventListener('click',async e=>{const a=e.target.closest('a[href^="#
   if('next'in d){quiz.at===db.questions.length-1?quiz.end=1:quiz.at++;drawQuiz();scrollTo(0,0)}
   if('use'in d){$('r-level').value=result().level;nav('dang-ky')}
   if(d.tab){tab=d.tab;stu='';admin()}if('stu'in d){stu=d.stu;admin();scrollTo(0,0)}
+  if(d.vai)chonVai(d.vai);if(d.bo)boQua(b);if(d.sua)suaDay(d.sua);
   if(d.enroll){const g=db.regs.find(x=>x.id===d.enroll);tab='students';stu='';admin();edit('',{name:g.name,guardian:g.guardian,email:g.email,reg:g.id,start:[...db.stages].sort(by('order')).find(s=>s.level===g.level)?.id})}if('edit'in d)edit(d.edit);
-  if(d.del){if(!d.sure){d.sure=1;b.textContent='Bấm lần nữa để xóa';setTimeout(()=>{if(b.isConnected){delete d.sure;b.textContent='Xóa'}},4000);return}
-    b.disabled=true;try{await api('remove',{kind:tab,id:d.del});db[tab]=db[tab].filter(x=>x.id!==d.del);if(tab==='students')db.progress=db.progress.filter(x=>x.student!==d.del);draw()}catch(x){b.disabled=false;$('am').textContent='Chưa xóa được: '+x.message}}
+  if(d.del){const kind=tab==='day'?'qa':tab;if(!d.sure){d.sure=1;b.textContent='Bấm lần nữa để xóa';setTimeout(()=>{if(b.isConnected){delete d.sure;b.textContent='Xóa'}},4000);return}
+    b.disabled=true;try{await api('remove',{kind,id:d.del});db[kind]=db[kind].filter(x=>x.id!==d.del);if(kind==='students')db.progress=db.progress.filter(x=>x.student!==d.del);draw()}catch(x){b.disabled=false;$('am').textContent='Chưa xóa được: '+x.message}}
   if('seed'in d){b.disabled=true;$('am').textContent='Đang nạp…';try{await api('seed',{data:SEED});await load()}catch(x){b.disabled=false;$('am').textContent=x.message}}});
 document.addEventListener('change',e=>{if(e.target.dataset.mark)return mark(e.target);if(e.target.id==='stsort'){sort=e.target.value;admin();$('stsort').focus();return}
   const i=e.target.dataset.done;if(i){e.target.checked?done[i]=1:delete done[i];store.set('piano-done',done);const s=scrollY;stages();scrollTo(0,s);if(!dlg.open)document.querySelector(`#stages [data-done="${CSS.escape(i)}"]`)?.focus()}});
 for(const i of['lq','ll','lt','ld'])$(i).oninput=lessons;for(const i of['sq','sd','ss'])$(i).oninput=sheets;
 
-async function load(){const r=await api('load');for(const k of['lessons','sheets','stages','questions'])db[k]=r[k]||[];if(token)await priv();draw()}
+async function load(){const r=await api('load');for(const k of['lessons','sheets','stages','questions','qa'])db[k]=r[k]||[];if(token)await priv();draw()}
 async function priv(){const r=await api('regs');for(const k of PRIV)db[k]=r[k]||[]}
 async function start(s={}){$('demo').hidden=live;if(s.quiz)quiz=s.quiz;go(location.hash.slice(1),false);
   try{await load()}catch(x){$('demo').hidden=false;$('demo').querySelector('p').textContent='Không tải được dữ liệu: '+x.message}
