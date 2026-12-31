@@ -119,7 +119,6 @@ Giới hạn: `--nguoi` là tự khai, chưa có đăng nhập, nên chỉ dùng
     cd ../chatbot
     npm start -- --nguoi gv01 "Mình dạy lớp cơ bản, có bài nào về nhịp?"
 
-File nằm trong `trang-thai/tri-nho/`, không đưa lên GitHub.
 
 ## Trợ lý phụ
 
