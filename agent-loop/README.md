@@ -67,17 +67,54 @@ Phần đầu (tools + system) được chép một lần khi bắt đầu, gi�
 1. Model lập kế hoạch qua tool `luu_ke_hoach`. Mỗi bước là dữ liệu có kiểu ([`ke-hoach.js`](ke-hoach.js)) và có `done_when` do code kiểm tra: đúng số bài, đủ tên bài, hoặc có đủ cụm chữ. Kế hoạch được ghi ra file ngay.
 2. Trước mỗi bước ghi `dang_lam`, xong thì ghi `xong` kèm kết quả.
 3. Mỗi bước bắt đầu bằng ngữ cảnh trống. Tin nhắn đầu tiên dựng từ file: mục tiêu, kế hoạch, tiến độ, kết quả đã có.
-4. Khi chạy tiếp, bước `xong` được bỏ qua, bước `dang_lam` được làm lại. Làm lại an toàn vì tool chỉ đọc.
+4. Khi chạy tiếp, bước `xong` được bỏ qua, bước `dang_lam` được làm lại. Bước có lệnh sửa thì dùng khóa chống lặp, xem dưới.
 5. Bước không đạt `done_when`, chạm giới hạn, hoặc bị tắt giữa chừng 3 lần thì tính là hỏng. Agent lập lại phần chưa xong, giữ các bước đã xong, tối đa 2 lần; vẫn hỏng thì dừng và chuyển cho người.
 
 Mỗi lúc chỉ chạy một tiến trình trên cùng một file trạng thái.
+
+### Khóa chống lặp
+
+Mỗi lệnh sửa có khóa `ma_chay:buoc:tool:id`, do code đặt, model không thấy.
+
+1. Lưu ý định `dang_ghi` kèm khóa ra file **trước khi** gửi lệnh.
+2. Máy chủ ([`../mcp-server/kho-mcp.js`](../mcp-server/kho-mcp.js)) ghi sổ các khóa đã làm. Gặp lại khóa cũ thì trả kết quả cũ, không sửa lần nữa; cùng khóa mà nội dung khác thì từ chối.
+3. Lưu kết quả ngay sau khi có. Bị tắt giữa bước 1 và 3 thì phiên sau gửi lại đúng lệnh với đúng khóa.
+
+Sổ khóa nằm trong bộ nhớ cùng với dữ liệu, nên tắt máy chủ thì cả hai cùng trở về ban đầu. Khi chuyển sang database, phải ghi sổ và dữ liệu trong cùng một giao dịch.
+
+## Kiểm tra bằng code, tối đa 3 vòng sửa
+
+Dự án không dùng model để chấm; mọi kiểm tra đều bằng code. Sai thì trả lại kèm lý do cụ thể.
+
+| Nơi kiểm tra | Kiểm tra gì | Số vòng sửa tối đa |
+|---|---|---|
+| Kế hoạch (`ke-hoach.js`) | Schema, điều kiện `done_when` có thật trong kho | 3 |
+| Kết quả từng bước (`agent.js`) | `done_when`; bước sửa thì đọc lại từ máy chủ | 2 |
+| Trợ lý phụ (`tro-ly-phu.js`) | Đọc đủ bài, câu trích có nguyên văn | 3 |
+| Luật bắt buộc (`../mcp-server/luat-bat-buoc.js`) | L1 đến L4, trong đó L2 là đọc lại sau khi sửa | 2 |
+
+## Trí nhớ dài hạn
+
+[`tri-nho.js`](tri-nho.js) cho chatbot dòng lệnh nhớ qua nhiều lần hỏi, bằng ba tool `doc_ghi_nho`, `luu_ghi_nho`, `xoa_ghi_nho`.
+
+- **Theo người dùng:** mỗi người một file. Mã người dùng do code truyền vào, không phải tham số của tool.
+- **Cập nhật, không nối thêm:** có 4 mục cố định, lưu lại cùng mục là thay giá trị cũ.
+- **Nguồn và ngày:** mỗi mục có câu trích từ lời người dùng, ngày tạo, ngày cập nhật. Câu trích không có trong câu hỏi thì không lưu.
+- **Không lưu thông tin đăng nhập:** code từ chối mật khẩu, mã khóa, token, chuỗi kết nối, số thẻ; trace cũng che các dạng này.
+
+Giới hạn: `--nguoi` là tự khai, chưa có đăng nhập, nên chỉ dùng trên máy cá nhân. Trang trợ lý trên website chưa có trí nhớ. Việc nhận ra bí mật dựa trên mẫu chữ, một mật khẩu viết trơ trọi không kèm từ gợi ý có thể lọt.
+
+    cd ../chatbot
+    npm start -- --nguoi gv01 "Mình dạy lớp cơ bản, có bài nào về nhịp?"
+
+File nằm trong `trang-thai/tri-nho/`, không đưa lên GitHub.
 
 ## Trợ lý phụ
 
 [`tro-ly-phu.js`](tro-ly-phu.js): agent chính giao việc đọc toàn văn bài giảng cho trợ lý phụ qua tool `ra_soat_noi_dung`.
 
 - **Cách ly:** trợ lý phụ có hội thoại riêng, tự đọc toàn văn. Agent chính chỉ nhận mã bài, tên bài và câu trích ngắn.
-- **Kiểm chứng bằng code:** phải đọc đủ mọi bài được giao, mã bài phải đúng, câu trích phải có nguyên văn trong bài. Sai thì trả lại; không sửa được thì agent chính nhận lỗi, không nhận kết quả.
+- **Kiểm chứng bằng code:** phải đọc đủ mọi bài được giao, mã bài phải đúng, câu trích phải có nguyên văn trong bài. Sai thì trả lại; không sửa được sau 3 vòng thì agent chính nhận lỗi, không nhận kết quả.
 - **Giới hạn:** code không kiểm tra được trợ lý phụ có bỏ sót bài phù hợp hay không.
 
 ## Chạy

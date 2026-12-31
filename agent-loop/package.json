@@ -7,7 +7,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node test.js && node test-chay-tiep.js && node test-tro-ly-phu.js",
+    "test": "node test.js && node test-chay-tiep.js && node test-tro-ly-phu.js && node test-tri-nho.js",
     "start": "node chay.js",
     "moi": "node chay-tiep.js moi",
     "tiep": "node chay-tiep.js tiep",

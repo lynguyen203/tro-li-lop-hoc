@@ -32,7 +32,10 @@ await ca('Kiểm chứng: câu trích bịa bị trả lại, sửa đúng mới
   assert.ok(!kq.is_error); assert.ok(!kq.content.includes('không hề có')); assert.match(JSON.stringify(goi.phu), /không có nguyên văn trong bài/); });
 await ca('Kiểm chứng: chưa đọc hết mà nộp thì bị trả lại', [docHet[0], nop(), ...docHet.slice(1), nop(['l8', TRICH]), chu('Xong')], (kq, goi) => {
   assert.equal(JSON.parse(kq.content).so_bai_da_doc, ids.length); assert.match(JSON.stringify(goi.phu), /chưa đọc: /); });
-await ca('Trợ lý phụ cứ bịa: agent chính nhận lỗi, không nhận kết quả bịa', [...docHet, nop(['l8', 'Câu này không hề có trong bài'])], kq => { assert.equal(kq.is_error, true); assert.ok(!kq.content.includes('không hề có')); });
+await ca('Trợ lý phụ cứ bịa: agent chính nhận lỗi, không nhận kết quả bịa', [...docHet, nop(['l8', 'Câu này không hề có trong bài'])], (kq, goi) => { assert.equal(kq.is_error, true); assert.ok(!kq.content.includes('không hề có')); assert.equal(goi.phu.length, docHet.length + 3); }); // nộp y hệt 3 lần: không tiến triển
+await ca('Mỗi lần sửa một kiểu nhưng vẫn sai: dừng sau 3 vòng sửa, mỗi vòng có phản hồi cụ thể', [...docHet, ...[1, 2, 3, 4, 5].map(i => nop(['l8', `Câu bịa thứ ${i} không có trong bài`]))], (kq, goi) => {
+  assert.equal(kq.is_error, true); assert.equal(goi.phu.length, docHet.length + 4); // nộp 1 lần + sửa 3 vòng
+  assert.match(goi.phu.at(-1).messages.at(-1).content[0].content, /l8: câu trích không có nguyên văn trong bài/); });
 await ca('Trợ lý phụ không nộp mà báo xong: agent chính nhận lỗi', [...docHet, chu('Có bài l8.')], kq => { assert.equal(kq.is_error, true); assert.match(kq.content, /chua_dat/); });
 const het = new Set(ids);
 assert.deepEqual(kiemChung([], kho.lessons, het), []); assert.equal(kiemChung([{ id: 'l99', trich_dan: TRICH }, { id: 'l7', trich_dan: TRICH }, { id: 'l8', trich_dan: TRICH }, { id: 'l8', trich_dan: TRICH }], kho.lessons, het).length, 3);

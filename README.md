@@ -8,7 +8,7 @@ Website quản lý bài giảng nhạc lý, lộ trình học, sheet nhạc, th�
 | `docs/` | Website, chạy trên GitHub Pages |
 | `apps-script/Code.gs` | Lưu dữ liệu vào Google Sheet, gửi mail |
 | `chatbot/` | Tool tra cứu bài giảng, đọc kho dữ liệu, chatbot dòng lệnh |
-| `agent-loop/` | Vòng lặp agent dùng chung, lưu tiến độ và chạy tiếp |
+| `agent-loop/` | Vòng lặp agent dùng chung, lưu tiến độ và chạy tiếp, trí nhớ dài hạn |
 | `mcp-server/` | MCP server và phân quyền |
 | `tool-eval/` | Đo tỉ lệ model chọn đúng tool |
 
@@ -22,7 +22,7 @@ Thang dùng ở đây: **L0** chỉ gợi ý; **L1** làm từng bước theo l�
 |---|---|---|
 | Trợ lý tra cứu (`chatbot/`, website) | L2, chỉ đọc | Tự chọn cách tìm và tìm lại khi sai; không có quyền ghi nên không cần duyệt |
 | Agent quản lý kho (`mcp-server/`) | L2 | Tự tra và đề xuất sửa; mỗi lần sửa phải có người đồng ý, xóa bị cấm |
-| Rà soát nhiều bước (`agent-loop/`) | L2, chỉ đọc | Tự lập kế hoạch và làm tiếp khi bị ngắt; người chủ động chạy, không chạy nền |
+| Rà soát nhiều bước (`agent-loop/`) | L2, chỉ đọc; chạy qua `mcp-server` thì được sửa, mỗi lần có người duyệt | Tự lập kế hoạch và làm tiếp khi bị ngắt; người chủ động chạy, không chạy nền |
 
 Chưa nâng lên L3 hoặc L4 vì chưa có đủ số liệu đo với model thật, và nội dung bài giảng cần giáo viên chịu trách nhiệm.
 

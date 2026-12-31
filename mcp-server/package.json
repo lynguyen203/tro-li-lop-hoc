@@ -7,7 +7,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node test.js && node test-luat.js",
+    "test": "node test.js && node test-luat.js && node test-chong-lap.js",
     "start": "node start.js",
     "client": "node client.js",
     "server:http": "node server.js --http",

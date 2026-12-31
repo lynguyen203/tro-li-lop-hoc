@@ -3,6 +3,7 @@
 import Ajv from 'ajv';
 import { chayAgent } from './vong-lap.js';
 
+const SO_VONG_SUA = 3; // số lần được sửa sau khi kết quả bị trả lại
 const MOI_LAN_DOC = 5; // số bài tối đa mỗi lần đọc
 export const TOOL_RA_SOAT = {
   name: 'ra_soat_noi_dung',
@@ -64,6 +65,7 @@ export async function raSoat({ yeu_cau, level }, { kho, client, model, log = () 
       nhan = b.input.phat_hien;
       return r('Đã nhận.');
     },
+    phaiDung: () => soLanTraLai > SO_VONG_SUA ? `Kết quả vẫn sai sau ${SO_VONG_SUA} vòng sửa` : null,
     hooks: { truocKhiXong: () => nhan ? [] : ['Chưa có kết quả nào được chấp nhận. Gọi nop_ket_qua.'] } });
   if (!nhan) { log('ban_giao', { dat: false, ly_do: kq.trang_thai }); return { dat: false, ly_do: `Trợ lý phụ không đưa ra được kết quả đã kiểm chứng (${kq.trang_thai}).` }; }
   const ket_qua = { so_bai_da_doc: daDoc.size, phat_hien: nhan.map(x => ({ id: x.id, title: phamVi.find(l => l.id === x.id).title, trich_dan: x.trich_dan })) };

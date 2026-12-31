@@ -43,9 +43,10 @@ const chu = r => r.content.filter(b => b.type === 'text').map(b => b.text).join(
  *   truocTool(block) -> lý do chặn, hoặc null để cho chạy
  *   sauTool(block, tool_result)
  *   truocKhiXong(text) -> danh sách việc còn thiếu; rỗng thì mới được kết thúc với trạng thái xong
+ * phaiDung() -> lý do phải dừng ngay sau lượt tool, hoặc null. Dùng khi bộ kiểm tra nằm trong tool đã hết số vòng cho sửa.
  * chuyenNguoi(ho_so): nhận hồ sơ bàn giao khi agent không tự xong được. nguCanh: ghi đè NGU_CANH.
  */
-export async function chayAgent({ client, model, system, tools, cau, goiTool, log = () => {}, gioiHan = {}, stopSequences, hooks = {}, chuyenNguoi, nguCanh = {} }) {
+export async function chayAgent({ client, model, system, tools, cau, goiTool, log = () => {}, gioiHan = {}, stopSequences, hooks = {}, chuyenNguoi, phaiDung, nguCanh = {} }) {
   const C = { ...NGU_CANH, ...nguCanh }, dau = phanDau(system, chuyenNguoi ? [...tools, TOOL_CHUYEN_NGUOI] : tools);
   const maDau = createHash('sha256').update(JSON.stringify(dau)).digest('hex').slice(0, 12); // ghi vào trace để thấy phần đầu không đổi
   const daGoi = [], lap = new Map();
@@ -160,6 +161,8 @@ export async function chayAgent({ client, model, system, tools, cau, goiTool, lo
         messages.push({ role: 'user', content: kq }); // mọi kết quả nằm trong một tin nhắn
         dangChiem += uocToken(kq);
         goi.forEach((b, i) => daGoi.push({ name: b.name, input: b.input, is_error: !!kq[i].is_error }));
+        const dung = phaiDung?.();
+        if (dung) return ket('chua_dat', r.stop_reason, '', { thieu: [dung] });
         // Không tiến triển: cùng lệnh, cùng kết quả. Tính mỗi lượt một lần, vì gọi trùng trong một lượt không phải là lặp
         for (const k of new Set(goi.map((b, i) => JSON.stringify([b.name, b.input, kq[i].content])))) {
           lap.set(k, (lap.get(k) ?? 0) + 1);

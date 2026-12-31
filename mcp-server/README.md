@@ -86,4 +86,12 @@ Qua cổng thì mới có trạng thái `xong`. Sau 2 lần làm bổ sung vẫn
     npm start                             # model thật, cần ANTHROPIC_API_KEY
     npm start -- --che-do bien-tap        # cho phép sửa, có hỏi y/N
 
+### Sửa nhiều bước, chạy tiếp được
+
+Máy chủ chạy riêng để khi agent bị tắt, dữ liệu và sổ chống lặp vẫn còn. Đặt cùng một `KHO_TOKEN` (từ 16 ký tự, tự đặt) ở cả hai cửa sổ:
+
+    KHO_TOKEN=... npm run server:http                  # cửa sổ 1
+    KHO_TOKEN=... npm start -- --viec "Sửa tóm tắt bài l1 thành ... và bài l2 thành ..."   # cửa sổ 2
+    KHO_TOKEN=... npm start -- --tiep                  # chạy tiếp sau khi bị ngắt
+
 Trace nằm trong `logs/`.
