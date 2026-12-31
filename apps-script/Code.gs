@@ -139,7 +139,10 @@ function ask_(vai, cau) {
   return lock_(() => {
     c.put('asks', String(many() + 1), 600);
     const key = askKey_(q), rows = read_('asks'), old = rows.find(x => askKey_(x.question) === key);
-    if (old) tab_('asks').getRange(find_('asks', old.id), COLS.asks.indexOf('count') + 1).setValue("'" + ((Number(old.count) || 1) + 1));
+    if (old) { // giữ mọi vai đã hỏi (ph;hs), để dạy cho một vai không làm mất câu của vai kia
+      const roles = String(old.role).split(';');
+      save_('asks', Object.assign(old, { role: roles.indexOf(vai) < 0 ? roles.concat(vai).join(';') : old.role, count: (Number(old.count) || 1) + 1 }));
+    }
     else {
       if (rows.length >= ASK_ROWS) fail_('Danh sách câu hỏi đã đầy. Hãy thử lại sau.');
       save_('asks', { created: new Date().toISOString(), role: vai, question: q, count: 1 });
