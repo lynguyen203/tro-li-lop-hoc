@@ -8,6 +8,7 @@ Model đề xuất tool và tham số, host kiểm tra rồi mới chạy. Tool 
 | `host.js` | Kiểm tra và chạy tool, trả `is_error`, ghi log. Vòng lặp với model dùng chung `../agent-loop` |
 | `kho.js` | Đọc kho bài giảng |
 | `test.js` | Thử phần host, không cần API key |
+| `MULTI_AGENT.md` | Cách xây chatbot nhiều đối tượng trên website bằng nhiều agent |
 | `logs/` | Log chạy với model thật (hai log ngày 28/12/2026 là của bản trước khi gộp vòng lặp) |
 
     npm install
