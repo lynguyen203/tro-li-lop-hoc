@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { docKho } from '../chatbot/kho.js';
-import { baoCao, baoCaoSoSanh, cham, chamRaSoat, passAtK, passHatK } from './cham-nhiem-vu.js';
-import { CUM_CHU, chayTatCa, dapAn, soSanh } from './chay-nhiem-vu.js';
+import { baoCao, cham, passAtK, passHatK } from './cham-nhiem-vu.js';
+import { chayTatCa } from './chay-nhiem-vu.js';
 
 const nvs = JSON.parse(readFileSync(new URL('nhiem-vu.json', import.meta.url), 'utf8')), ok = t => console.log('PASS', t);
 const gan = (a, b) => assert.ok(Math.abs(a - b) < 1e-12, `${a} khác ${b}`);
@@ -75,20 +75,4 @@ ok('Chấm lại cùng đầu vào cho cùng kết quả; agent bị cắt hoặ
 
 await assert.rejects(chayTatCa({ nvs, n: 1, model: 'gia', client: { messages: { create: async () => { throw Object.assign(new Error('x'), { status: 529 }); } } } }), /Lỗi API/);
 ok('Lỗi API: dừng cả lượt đo, không tính thành agent làm sai');
-
-// M04: model giả cho agent đơn bỏ sót một bài; nhiều phiên thì phiên 1 sót, phiên 2 đủ, bước đối chiếu giữ lại
-assert.deepEqual(chamRaSoat([], []), { f1: 1, dat: true, loi: [] }); assert.equal(chamRaSoat(['a'], []).f1, 0); gan(chamRaSoat(['a', 'b'], ['a', 'c']).f1, 0.5); assert.deepEqual(chamRaSoat(['a', 'b'], ['a', 'c']).loi, ['nêu thừa b', 'bỏ sót c']);
-assert.deepEqual(dapAn(kho, 'pedal'), []); assert.ok(CUM_CHU.slice(0, 5).every(c => dapAn(kho, c).length));
-const cau1 = id => kho.lessons.find(l => l.id === id).content.split('\n')[0].slice(0, 60);
-const giaDoc = sot => ({ messages: { create: async p => {
-  const dau = p.messages[0].content, i = p.messages.filter(m => m.role === 'assistant').length, cum = CUM_CHU.find(c => dau.includes(`"${c}"`)), da = dapAn(kho, cum), cua = [...dau.matchAll(/^- (l\d+):/gm)].map(m => m[1]), tu = (name, input) => ['tool_use', { type: 'tool_use', id: `t${i}`, name, input }], nhom = Math.ceil(cua.length / 5);
-  const het = ['end_turn', { type: 'text', text: 'Xong' }], [stop_reason, b] = !dau.startsWith('PHIẾU') ? (i ? het : tu('nop_phan_xu', { quyet_dinh: [...dau.matchAll(/<bai id="(l\d+)"/g)].map(m => ({ id: m[1], phu_hop: da.includes(m[1]), trich_dan: cau1(m[1]), ly_do: 'theo nội dung bài' })) }))
-    : i < nhom ? tu('doc_bai', { ids: cua.slice(i * 5, i * 5 + 5) }) : i > nhom ? het : tu('nop_ket_qua', { phat_hien: da.filter(id => cua.includes(id)).slice(sot && dau.includes('VIỆC p1') ? 1 : 0).map(id => ({ id, trich_dan: cau1(id) })) });
-  return { id: 'gia', model: 'gia', stop_reason, usage: { input_tokens: 100, output_tokens: 10 }, content: [b] };
-} } });
-let ss = await soSanh({ lan: 2, soPhien: 2, client: giaDoc(true), model: 'gia' }), bs = baoCaoSoSanh(ss, { soPhien: 2, model: 'gia', luc: 't', lan: 2 });
-assert.equal(ss.length, 24); assert.ok(bs.mot.f1 < 1); gan(bs.nhieu.f1, 1); assert.ok(bs.lanToken > 2); assert.match(bs.ket, /Nhiều phiên tốt hơn .* tốn gấp 2\.\d lần token/);
-ss = await soSanh({ lan: 1, soPhien: 3, client: giaDoc(false), model: 'gia' }); assert.match(baoCaoSoSanh(ss, { soPhien: 3, model: 'gia', luc: 't', lan: 1 }).ket, /^Không thấy khác biệt/);
-await assert.rejects(soSanh({ lan: 1, soPhien: 2, model: 'gia', client: { messages: { create: async () => { throw Object.assign(new Error('x'), { status: 529 }); } } } }), /Lỗi API/);
-ok('So sánh một agent với nhiều phiên: đo được khi tốt hơn, nói rõ khi không khác biệt, luôn kèm chi phí token');
-console.log('\nTất cả 7 test đạt.');
+console.log('\nTất cả 6 test đạt.');

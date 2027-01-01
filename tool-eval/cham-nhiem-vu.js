@@ -65,24 +65,3 @@ export function baoCao(nvs, kq, { n, k, model, luc }) {
     ...(sai.length ? ['| Mã | Lần | Lý do |', '|---|---|---|', ...sai.map(x => `| ${x.id} | ${x.lan} | ${o(x.loi.join('; '))} |`)] : ['Không có.']), ''].join('\n');
   return { ...tong, md };
 }
-
-/** M04: so danh sách bài agent nêu với đáp án. F1 gộp hai loại sai: nêu thừa và bỏ sót. */
-export function chamRaSoat(neu, dapAn) {
-  const dung = neu.filter(id => dapAn.includes(id)).length, thua = neu.filter(id => !dapAn.includes(id)), sot = dapAn.filter(id => !neu.includes(id));
-  return { f1: neu.length + dapAn.length ? 2 * dung / (neu.length + dapAn.length) : 1, dat: !thua.length && !sot.length, loi: [...(thua.length ? [`nêu thừa ${thua.join(', ')}`] : []), ...(sot.length ? [`bỏ sót ${sot.join(', ')}`] : [])] };
-}
-/** kq: [{ cach: 'mot' | 'nhieu', id, lan, f1, dat, loi, token_vao, token_ra, giay, mau_thuan }] */
-export function baoCaoSoSanh(kq, { soPhien, model, luc, lan }) {
-  const tb = (c, k) => { const a = kq.filter(x => x.cach === c); return a.reduce((t, x) => t + Number(x[k]), 0) / a.length; };
-  const do_ = c => ({ f1: tb(c, 'f1'), dat: tb(c, 'dat'), vao: tb(c, 'token_vao'), ra: tb(c, 'token_ra'), giay: tb(c, 'giay') }), a = do_('mot'), b = do_('nhieu');
-  const pt = x => (100 * x).toFixed(1) + '%', so = x => Math.round(x).toLocaleString('vi-VN'), d = b.f1 - a.f1, lanToken = (b.vao + b.ra) / (a.vao + a.ra);
-  const diem = (100 * d).toFixed(1).replace(/^-?0\.0$/, '0.0');
-  const ket = `${Number(diem) > 0 ? `Nhiều phiên tốt hơn ${diem} điểm F1` : Number(diem) < 0 ? `Nhiều phiên kém hơn ${diem.slice(1)} điểm F1` : 'Không thấy khác biệt về chất lượng'}, tốn gấp ${lanToken.toFixed(1)} lần token.`;
-  const ids = [...new Set(kq.map(x => x.id))], cot = (id, c) => { const r = kq.filter(x => x.id === id && x.cach === c); return `${r.filter(x => x.dat).length}/${r.length}`; }, sai = kq.filter(x => !x.dat);
-  const md = ['# So sánh một agent và nhiều phiên song song', '', `- Model: ${model}`, `- Thời điểm: ${luc}`, `- ${ids.length} câu, mỗi câu ${lan} lần cho mỗi cách. Nhiều phiên: ${soPhien} phiên, mỗi bài 2 phiên đọc`, '',
-    `**Kết quả: ${ket}**`, '', '| Trung bình mỗi lần chạy | Một agent | Nhiều phiên | Chênh lệch |', '|---|---|---|---|', `| F1 | ${pt(a.f1)} | ${pt(b.f1)} | ${Number(diem) > 0 ? '+' : ''}${diem} điểm |`, `| Đúng trọn vẹn | ${pt(a.dat)} | ${pt(b.dat)} | |`,
-    `| Token đầu vào | ${so(a.vao)} | ${so(b.vao)} | gấp ${(b.vao / a.vao).toFixed(1)} lần |`, `| Token trả lời | ${so(a.ra)} | ${so(b.ra)} | gấp ${(b.ra / a.ra).toFixed(1)} lần |`, `| Thời gian (giây) | ${a.giay.toFixed(1)} | ${b.giay.toFixed(1)} | |`, '',
-    '## Số lần đúng trọn vẹn theo câu', '', '| Cụm chữ | Một agent | Nhiều phiên |', '|---|---|---|', ...ids.map(id => `| ${id} | ${cot(id, 'mot')} | ${cot(id, 'nhieu')} |`), '', `Số bài các phiên kết luận khác nhau, phải đối chiếu: ${kq.reduce((t, x) => t + (x.mau_thuan ?? 0), 0)}`, '', '## Các lần sai', '',
-    ...(sai.length ? ['| Cụm chữ | Cách | Lần | Lý do |', '|---|---|---|---|', ...sai.map(x => `| ${x.id} | ${x.cach === 'mot' ? 'Một agent' : 'Nhiều phiên'} | ${x.lan} | ${x.loi.join('; ')} |`)] : ['Không có.']), '', 'Mẫu nhỏ, chỉ nên đọc là xu hướng. Đáp án là các bài có đúng cụm chữ đó trong nội dung, tính bằng code.', ''].join('\n');
-  return { mot: a, nhieu: b, chenh: d, lanToken, ket, md };
-}

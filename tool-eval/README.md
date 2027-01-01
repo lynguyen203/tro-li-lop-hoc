@@ -1,6 +1,6 @@
 # Đo chất lượng agent
 
-Ba phép đo: chọn đúng tool (một lần mỗi câu), làm đúng nhiệm vụ (nhiều lần, pass@k và pass^k), và một agent so với nhiều phiên song song.
+Hai phép đo: chọn đúng tool (một lần mỗi câu) và làm đúng nhiệm vụ (nhiều lần, pass@k và pass^k).
 
 ## 1. Chọn đúng tool
 
@@ -40,15 +40,6 @@ Lỗi API làm dừng cả lượt đo, không bị tính thành agent làm sai.
 
 `npm run phan-loai` đọc trace trong `chatbot/logs`, `agent-loop/logs`, `mcp-server/logs` và `ket-qua/`, bỏ qua trace từ model giả, rồi xếp lỗi theo nhóm vào [`ket-qua/phan-loai-loi.md`](ket-qua/phan-loai-loi.md). Mỗi lỗi có link tới đúng dòng trace.
 
-## 4. Một agent so với nhiều phiên song song
-
-`npm run so-sanh` hỏi 6 câu dạng "bài nào nhắc đích danh cụm chữ ...", mỗi câu 3 lần cho mỗi cách. Hai cách dùng cùng model, tool và cách kiểm tra; chỉ khác một phiên đọc hết hay 3 phiên đọc chéo rồi đối chiếu.
-
-- **Chất lượng:** F1 và số lần đúng trọn vẹn. Đáp án tính bằng code từ nội dung bài.
-- **Chi phí:** token đầu vào, token trả lời (gồm cả bước đối chiếu), thời gian.
-
-Báo cáo ghi đúng những gì đo được, kể cả khi nhiều phiên không tốt hơn. Kho hiện chỉ có 20 bài ngắn, một agent đọc hết được dễ dàng, nên có thể không thấy khác biệt.
-
 ## Chạy
 
     npm install
@@ -56,7 +47,6 @@ Báo cáo ghi đúng những gì đo được, kể cả khi nhiều phiên khô
     npm start                               # đo 1: chọn đúng tool, cần ANTHROPIC_API_KEY
     npm run nhieu-lan                       # đo 2: 10 nhiệm vụ x 5 lần, k = 3
     npm run nhieu-lan -- --lan 10 --k 5
-    npm run so-sanh                         # đo 4: một agent so với 3 phiên song song
     npm run phan-loai                       # gom lỗi từ các lần chạy thật
 
 Kết quả lưu trong `ket-qua/`.

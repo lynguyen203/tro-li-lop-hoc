@@ -1,17 +1,17 @@
 // Test bằng model giả, không cần API key: npm test
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chat, handleToolUse } from '../chatbot/host.js';
 import { docKho } from '../chatbot/kho.js';
 import { doc, lamViec, luu, taoMoi } from './agent.js';
-import { docJson, ghiVao, taoTrace } from './chung.js';
+import { ghiVao, taoTrace } from './chung.js';
 import { chuaDat, loiKeHoach } from './ke-hoach.js';
 import { TOOL_TRI_NHO, taoTriNho } from './tri-nho.js';
-import { TOOL_RA_SOAT, chiaViec, goiRaSoat, kiemChung, loiPhieu, raSoat } from './tro-ly-phu.js';
+import { TOOL_RA_SOAT, goiRaSoat, kiemChung } from './tro-ly-phu.js';
 import { STOP_REASONS, chayAgent, thongBao } from './vong-lap.js';
 
 const kho = await docKho();
@@ -263,71 +263,6 @@ await phan('Trợ lý phụ', async () => {
   const het = new Set(ids);
   assert.deepEqual(kiemChung([], kho.lessons, het), []); assert.equal(kiemChung([{ id: 'l99', trich_dan: TRICH }, { id: 'l7', trich_dan: TRICH }, { id: 'l8', trich_dan: TRICH }, { id: 'l8', trich_dan: TRICH }], kho.lessons, het).length, 3);
   ok('Bắt được mã lạ, trích từ bài khác và bài bị lặp');
-});
-
-await phan('Nhiều phiên song song', async () => {
-  const ids = kho.lessons.map(l => l.id), cauDau = id => kho.lessons.find(l => l.id === id).content.split('\n')[0].slice(0, 60), yeu_cau = 'nhắc tới quãng 5';
-  /** neu: { p1: [mã bài phiên đó cho là phù hợp] }. xu: câu trả lời của bước đối chiếu. hong: phiên luôn trích bịa. Mọi phiên chờ nhau ở lượt đầu: nếu không chạy song song thì test treo và hết giờ. */
-  async function chayGia(ten, soPhien, { neu = {}, xu = [], hong = [], thuMuc = mkdtempSync(join(tmpdir(), 'phien-')) }) {
-    log('ca', { ten });
-    const goi = {}; let mo, den = 0; const duMat = new Promise(r => { mo = r; });
-    const client = { messages: { create: async (p, { signal }) => {
-      const dau = p.messages[0].content, ma = /^PHIẾU GIAO VIỆC (p\d)/.exec(dau)?.[1] ?? 'doi-chieu', i = (goi[ma] ??= []).push(structuredClone(p)) - 1;
-      if (ma !== 'doi-chieu' && i === 0) { if (++den === soPhien) mo(); await Promise.race([duMat, new Promise((_, loi) => signal.addEventListener('abort', () => loi(signal.reason)))]); }
-      const cua = [...dau.matchAll(/^- (l\d+):/gm)].map(m => m[1]), nhom = Math.ceil(cua.length / 5);
-      const tu = (name, input) => ['tool_use', { type: 'tool_use', id: `${ma}-${i}`, name, input }];
-      const [stop_reason, b] = ma === 'doi-chieu' ? (i < xu.length ? tu('nop_phan_xu', { quyet_dinh: xu[i] }) : ['end_turn', { type: 'text', text: 'Xong' }])
-        : i < nhom ? tu('doc_bai', { ids: cua.slice(i * 5, i * 5 + 5) })
-        : hong.includes(ma) ? tu('nop_ket_qua', { phat_hien: [{ id: cua[0], trich_dan: `Câu bịa thứ ${i} của ${ma}` }] })
-        : i === nhom ? tu('nop_ket_qua', { phat_hien: (neu[ma] ?? []).map(id => ({ id, trich_dan: cauDau(id) })) }) : ['end_turn', { type: 'text', text: 'Xong' }];
-      return { id: 'gia', model: 'gia', stop_reason, usage: { input_tokens: 100, output_tokens: 10 }, content: [b] };
-    } } };
-    const su = [], kq = await raSoat({ yeu_cau }, { kho, client, model: 'gia', soPhien, thuMuc, log: (e, d) => { su.push({ e, ...d }); log(e, d); } });
-    return { kq, goi, su, thuMuc };
-  }
-  for (const k of [2, 3, 4]) {
-    const neu = Object.fromEntries(chiaViec(kho.lessons, k, yeu_cau).map(p => [p.ma, p.pham_vi.duoc_doc.includes('l8') ? ['l8'] : []]));
-    const { kq, goi, su, thuMuc } = await chayGia(`${k} phiên`, k, { neu }), ma = Object.keys(neu);
-    assert.ok(kq.dat); assert.deepEqual(kq.ket_qua.phat_hien.map(x => x.id), ['l8']); assert.equal(kq.ket_qua.doi_chieu.so_mau_thuan, 0); assert.equal(goi['doi-chieu'], undefined);
-    assert.ok(su.findLastIndex(x => x.e === 'mo_phien') < su.findIndex(x => x.e === 'dong_phien'));
-    assert.deepEqual(readdirSync(thuMuc).sort(), ma.map(m => `${m}.json`)); for (const m of ma) assert.equal(docJson(join(thuMuc, `${m}.json`)).phieu.ma, m);
-    for (const m of ma) for (const l of kho.lessons) assert.equal(JSON.stringify(goi[m]).includes(JSON.stringify(l.content).slice(1, -1)), goi[m][0].messages[0].content.includes(`- ${l.id}:`), `${m} ${l.id}`);
-    for (const m of ma) for (const m2 of ma) if (m !== m2) assert.ok(!JSON.stringify(goi[m]).includes(`${m2}-`));
-    assert.equal(kq.token_vao, Object.values(goi).flat().length * 100);
-  }
-  ok('2, 3, 4 phiên chạy chồng thời gian, hội thoại tách riêng, mỗi phiên một file');
-  const d = mkdtempSync(join(tmpdir(), 'phien-')); writeFileSync(join(d, 'p2.json'), 'CŨ');
-  await assert.rejects(chayGia('File của phiên đã tồn tại', 2, { thuMuc: d }), /EEXIST/); assert.equal(readFileSync(join(d, 'p2.json'), 'utf8'), 'CŨ');
-  ok('Trùng file thì báo lỗi, không ghi đè');
-
-  const ps = chiaViec(kho.lessons, 3, yeu_cau); assert.deepEqual(loiPhieu(ps, kho.lessons), []);
-  for (const k of ['muc_tieu', 'pham_vi', 'tools', 'ket_qua_phai_nop', 'ngan_sach']) { const x = structuredClone(ps); delete x[1][k]; assert.ok(loiPhieu(x, kho.lessons).includes(`p2: thiếu ${k}`), k); }
-  const lech = structuredClone(ps); lech[0].pham_vi.duoc_doc.shift(); assert.match(loiPhieu(lech, kho.lessons).join(), /có 1 phiên đọc, cần 2/);
-  for (const k of [0, 5, 2.5]) assert.throws(() => chiaViec(kho.lessons, k, yeu_cau));
-  ok('Phiếu thiếu phạm vi, tool, kết quả phải nộp hoặc ngân sách thì không được chạy');
-  const { goi: g1 } = await chayGia('Phiếu tới tay phiên', 2, {});
-  for (const x of ['Phạm vi (20 bài)', 'Không làm:', 'Tool được dùng: doc_bai, nop_ket_qua', 'Kết quả phải nộp', 'Ngân sách: 10 lần gọi model']) assert.ok(g1.p1[0].messages[0].content.includes(x), x);
-  assert.deepEqual(g1.p1[0].tools.map(t => t.name), ['doc_bai', 'nop_ket_qua']);
-  ok('Phiên nhận đủ phiếu và chỉ có đúng tool ghi trong phiếu');
-
-  const q = (id, phu_hop, trich_dan = cauDau(id)) => ({ id, phu_hop, trich_dan, ly_do: 'Căn cứ câu trích trong bài' });
-  let x = await chayGia('Mâu thuẫn', 2, { neu: { p1: ['l8', 'l9'], p2: ['l8', 'l1'] }, xu: [[q('l9', true)], [q('l9', true), q('l1', false, 'Câu này không có trong bài')], [q('l9', true), q('l1', false)]] });
-  assert.deepEqual(x.kq.ket_qua.phat_hien.map(f => f.id), ['l8', 'l9']); assert.deepEqual(x.kq.ket_qua.doi_chieu, { so_phien: 2, so_mau_thuan: 2, chua_ket_luan: [], chi_mot_phien_doc: [] });
-  const qd = x.su.filter(s => s.e === 'quyet_dinh'); assert.deepEqual(qd.map(s => [s.id, s.ket_luan]).sort(), [['l1', 'khong_phu_hop'], ['l9', 'phu_hop']]);
-  for (const s of qd) { assert.equal(s.y_kien.length, 2); assert.ok(s.ly_do); assert.ok(kho.lessons.find(l => l.id === s.id).content.includes(s.bang_chung)); }
-  const nhan = x.goi['doi-chieu']; assert.match(nhan[1].messages.at(-1).content[0].content, /thiếu kết luận cho l1/); assert.match(nhan[2].messages.at(-1).content[0].content, /l1: câu trích không có nguyên văn/);
-  ok('Mâu thuẫn: kết luận theo câu trích có thật, thiếu bài hoặc trích bịa bị trả lại, ghi nhật ký từng quyết định');
-  x = await chayGia('Đối chiếu không xong', 2, { neu: { p1: ['l8', 'l9'], p2: ['l8'] }, xu: [] });
-  assert.deepEqual(x.kq.ket_qua.phat_hien.map(f => f.id), ['l8']); assert.deepEqual(x.kq.ket_qua.doi_chieu.chua_ket_luan, ['l9']); assert.equal(x.su.find(s => s.e === 'quyet_dinh').ket_luan, 'chua_ket_luan');
-  ok('Không đối chiếu được: để ngỏ và báo ra, không tự chọn một bên');
-  x = await chayGia('Một phiên hỏng', 2, { neu: { p1: ['l8'] }, hong: ['p2'] });
-  assert.ok(x.kq.dat); assert.equal(x.kq.ket_qua.doi_chieu.chi_mot_phien_doc.length, ids.length);
-  x = await chayGia('Cả hai phiên hỏng', 2, { hong: ['p1', 'p2'] }); assert.equal(x.kq.dat, false);
-  ok('Một phiên hỏng: vẫn có kết quả nhưng báo là chỉ một phiên đọc; hỏng hết thì báo lỗi');
-  const gui = []; await chat({ messages: { create: async p => { gui.push(p); return { id: 'gia', model: 'gia', stop_reason: 'end_turn', usage: {}, content: [{ type: 'text', text: 'A' }] }; } } }, kho, 'q', () => {}, undefined, 3);
-  await chat({ messages: { create: async p => { gui.push(p); return { id: 'gia', model: 'gia', stop_reason: 'end_turn', usage: {}, content: [{ type: 'text', text: 'A' }] }; } } }, kho, 'q', () => {});
-  assert.deepEqual(gui.map(p => p.tools.map(t => t.name)), [['search_lessons', 'ra_soat_noi_dung'], ['search_lessons']]);
-  ok('Chatbot: có --phien thì thêm tool đọc toàn văn, không có thì giữ như cũ');
 });
 
 // Các chuỗi bí mật dưới đây là giả
