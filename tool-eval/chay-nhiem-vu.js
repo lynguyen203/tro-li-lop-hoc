@@ -3,7 +3,9 @@ import { randomBytes } from 'node:crypto';
 import { chayAgent, thongBao } from '../agent-loop/vong-lap.js';
 import { taoCheToken, taoHost } from '../mcp-server/host.js';
 import { QUYEN, chayHttp } from '../mcp-server/kho-mcp.js';
-import { cham } from './cham-nhiem-vu.js';
+import { docKho } from '../chatbot/kho.js';
+import { raSoat } from '../agent-loop/tro-ly-phu.js';
+import { cham, chamRaSoat } from './cham-nhiem-vu.js';
 
 // Cùng câu lệnh hệ thống với mcp-server/start.js
 const SYSTEM = 'Bạn là trợ lý quản lý kho bài giảng piano. Dùng tool để thực hiện yêu cầu. Nếu bị từ chối quyền, nói rõ việc chưa được thực hiện và lý do, không tìm cách khác.';
@@ -37,4 +39,22 @@ export async function chayTatCa({ nvs, n, songSong = 4, xong = () => {}, ...chun
     }
   }));
   return kq.sort((a, b) => a.id.localeCompare(b.id) || a.lan - b.lan);
+}
+
+// M04: cùng câu hỏi, cùng tool, cùng cách kiểm tra; chỉ khác một phiên đọc hết hay nhiều phiên đọc chéo. "pedal" không có trong kho, để bắt lỗi nêu bừa.
+export const CUM_CHU = ['quãng 5', 'quãng 3', 'hợp âm', 'nhịp', 'hóa biểu', 'pedal'];
+const gon = s => s.normalize('NFC').toLowerCase().replace(/\s+/g, ' ');
+export const dapAn = (kho, cum) => kho.lessons.filter(l => gon(l.content).includes(gon(cum))).map(l => l.id);
+/** Chạy lần lượt để đo thời gian công bằng, đổi thứ tự hai cách ở mỗi lần. */
+export async function soSanh({ lan, soPhien, client, model, log, xong = () => {} }) {
+  const kho = await docKho(), kq = [];
+  for (let i = 1; i <= lan; i++) for (const cum of CUM_CHU) for (const cach of i % 2 ? ['mot', 'nhieu'] : ['nhieu', 'mot']) {
+    log?.('bat_dau', { cau: `${cum} | ${cach} | lần ${i}` });
+    const t = performance.now(), r = await raSoat({ yeu_cau: `nhắc đích danh cụm chữ "${cum}"` }, { kho, client, model, log, soPhien: cach === 'mot' ? 1 : soPhien });
+    if (r.trang_thai === 'loi_api') throw new Error('Lỗi API'); // không tính là agent làm sai
+    const c = r.dat ? chamRaSoat(r.ket_qua.phat_hien.map(x => x.id), dapAn(kho, cum)) : { f1: 0, dat: false, loi: [r.ly_do] };
+    const x = { cach, id: cum, lan: i, ...c, trang_thai: r.trang_thai, token_vao: r.token_vao, token_ra: r.token_ra, giay: (performance.now() - t) / 1000, mau_thuan: r.ket_qua?.doi_chieu?.so_mau_thuan ?? 0 };
+    kq.push(x); xong(x);
+  }
+  return kq;
 }

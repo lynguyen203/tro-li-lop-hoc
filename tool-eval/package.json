@@ -10,6 +10,7 @@
     "test": "node test.js && node test-nhieu-lan.js && node test-phan-loai.js",
     "start": "node eval.js",
     "nhieu-lan": "node eval-nhieu-lan.js",
+    "so-sanh": "node eval-nhieu-lan.js --so-sanh --lan 3",
     "phan-loai": "node phan-loai-loi.js"
   },
   "dependencies": {

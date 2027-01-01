@@ -6,7 +6,7 @@
 | `ngu-canh.js` | Ngân sách ngữ cảnh |
 | `ke-hoach.js` | Kiểu của kế hoạch, kiểm tra `done_when` |
 | `agent.js` | Việc nhiều bước, file trạng thái, chạy tiếp |
-| `tro-ly-phu.js` | Trợ lý phụ |
+| `tro-ly-phu.js` | Trợ lý phụ: một phiên, hoặc nhiều phiên song song có đối chiếu |
 | `tri-nho.js` | Trí nhớ dài hạn |
 | `chung.js` | Phần dùng chung: kiểm tra schema, đọc ghi file, che bí mật, trace |
 | `chay.js` | Mọi lệnh chạy với model thật |
@@ -126,7 +126,41 @@ Giới hạn: `--nguoi` là tự khai, chưa có đăng nhập, nên chỉ dùng
 
 - **Cách ly:** trợ lý phụ có hội thoại riêng, tự đọc toàn văn. Agent chính chỉ nhận mã bài, tên bài và câu trích ngắn.
 - **Kiểm chứng bằng code:** phải đọc đủ mọi bài được giao, mã bài phải đúng, câu trích phải có nguyên văn trong bài. Sai thì trả lại; không sửa được sau 3 vòng thì agent chính nhận lỗi, không nhận kết quả.
-- **Giới hạn:** code không kiểm tra được trợ lý phụ có bỏ sót bài phù hợp hay không.
+- **Giới hạn:** với một phiên, code không kiểm tra được trợ lý phụ có bỏ sót bài phù hợp hay không.
+
+### Nhiều phiên song song
+
+Chatbot chạy với `--phien 2`, `3` hoặc `4` thì nhiều trợ lý phụ cùng đọc, mỗi bài có 2 phiên đọc độc lập.
+
+- **Tách riêng:** mỗi phiên có hội thoại riêng, chỉ đọc được bài được giao, ghi kết quả vào file riêng `trang-thai/phien/<mã lần chạy>/<mã phiên>.json`. File đã có thì báo lỗi, không ghi đè.
+
+| Số phiên | Chia việc |
+|---|---|
+| 2 | Cả hai cùng đọc hết |
+| 3 | Chia 3 phần, mỗi phiên đọc 2 phần |
+| 4 | Hai cặp, mỗi cặp đọc nửa kho |
+
+### Phiếu giao việc
+
+`taoPhieu` tạo phiếu cho từng phiên. Thiếu mục nào thì `loiPhieu` không cho chạy. Phiếu vừa là lời giao việc, vừa là giới hạn mà code áp dụng.
+
+| Mục | Ví dụ với phiên đọc 20 bài |
+|---|---|
+| Phạm vi | Danh sách mã bài, và những việc không được làm |
+| Tool | `doc_bai`, `nop_ket_qua` |
+| Kết quả phải nộp | `[{ id, trich_dan }]`, đã đọc đủ bài, trích nguyên văn |
+| Ngân sách | 10 lần gọi model, 26 lệnh tool, 8.000 token trả lời, 60 giây, 3 vòng sửa |
+
+### Đối chiếu khi kết quả mâu thuẫn
+
+Hai phiên kết luận khác nhau về một bài thì một phiên đối chiếu đọc lại bài đó cùng ý kiến hai bên. Mỗi kết luận phải kèm câu trích, code kiểm tra câu trích có thật trong bài. Không kết luận được thì bài vào danh sách `chua_ket_luan`, không tự chọn một bên.
+
+Trace ghi sự kiện `quyet_dinh` cho từng bài: ý kiến mỗi phiên, kết luận, bằng chứng, lý do.
+
+Giới hạn: hai phiên cùng bỏ sót một bài thì không có mâu thuẫn nên không phát hiện được. Code kiểm tra được câu trích có thật, không kiểm tra được câu đó có đủ sức chứng minh kết luận hay không.
+
+    cd ../chatbot
+    npm start -- --phien 3 "Bài nào có nhắc tới quãng 5?"
 
 ## Chạy
 

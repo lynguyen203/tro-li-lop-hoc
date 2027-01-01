@@ -52,7 +52,7 @@ export async function chayAgent({ client, model, system, tools, cau, goiTool, lo
   let dangChiem = 0, tomTatHong = 0;
   const G = { ...GIOI_HAN, ...gioiHan }, messages = [{ role: 'user', content: cau }];
   const het = AbortSignal.timeout(G.thoiGianMs);
-  const dem = { buoc: 0, tool: 0, token_ra: 0 };
+  const dem = { buoc: 0, tool: 0, token_vao: 0, token_ra: 0 };
   let hookHong = false, maxTokens = G.maxTokens, lanSchema = 0, lanRong = 0, lanCong = 0;
   const ket = async (trang_thai, stop_reason, text = '', them = {}) => {
     const kq = { trang_thai, stop_reason, text, ...them, ...dem };
@@ -90,6 +90,7 @@ export async function chayAgent({ client, model, system, tools, cau, goiTool, lo
     try { k = await tomTat(messages, cau, p => { dem.buoc++; return client.messages.create({ model, ...p }, { signal: het }); }, C); }
     catch (e) { k = { ok: false, ly_do: String(e?.message ?? e) }; }
     dem.token_ra += k.usage?.output_tokens ?? 0;
+    dem.token_vao += daDung(k.usage) - (k.usage?.output_tokens ?? 0);
     log('tom_tat', { ok: k.ok, truoc: dangChiem, sau: k.ok ? dangChiem - k.bot : dangChiem, ngan_sach: C.nganSach, ...(k.ly_do && { ly_do: k.ly_do }) });
     if (k.ok) { dangChiem -= k.bot; lap.clear(); } else tomTatHong++;
   }
@@ -113,6 +114,7 @@ export async function chayAgent({ client, model, system, tools, cau, goiTool, lo
     }
     dem.token_ra += r.usage?.output_tokens ?? 0;
     dangChiem = daDung(r.usage);
+    dem.token_vao += dangChiem - (r.usage?.output_tokens ?? 0); // gồm cả phần đọc từ bộ nhớ đệm
     log('model', { buoc: dem.buoc, message_id: r.id, model: r.model, max_tokens: maxTokens, stop_reason: r.stop_reason, token_vao: r.usage?.input_tokens, token_ra: r.usage?.output_tokens,
       doc_dem: r.usage?.cache_read_input_tokens, ghi_dem: r.usage?.cache_creation_input_tokens, dang_chiem: dangChiem, phan_dau: maDau });
 

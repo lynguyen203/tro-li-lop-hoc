@@ -13,6 +13,7 @@ Model đề xuất tool và tham số, host kiểm tra rồi mới chạy. Tool 
     npm install
     npm test
     npm start      # cần biến môi trường ANTHROPIC_API_KEY
+    npm start -- --phien 3 "câu hỏi"     # đọc toàn văn bài giảng bằng 3 phiên song song
 
 # Site chatbot
 <img width="1200" height="850" alt="image" src="https://github.com/user-attachments/assets/5f2d7630-fbc1-4e3e-a003-3f32f76c632d" />
