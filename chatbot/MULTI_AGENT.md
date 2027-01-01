@@ -4,6 +4,20 @@ Chatbot trên website phục vụ 5 vai: Phụ huynh, Học sinh, Tư vấn viê
 
 Nhiều agent được dùng lúc. Khi chạy, chatbot là một bộ trả lời theo từ khóa, riêng vai Giáo viên dùng trợ lý tra cứu có sẵn.
 
+**Chọn vai trước khi hỏi**
+
+<img src="anh-1-chon-vai.png" width="700" alt="Năm nút chọn vai: Phụ huynh, Học sinh, Tư vấn viên, Anonymous, Giáo viên">
+
+**Phụ huynh hỏi tiến độ học của con:** chatbot hỏi mã phụ huynh rồi mới trả lời
+
+<img src="anh-2-phu-huynh.png" width="700" alt="Phụ huynh nhập mã PH_01 và nhận tóm tắt tiến độ học">
+
+**Khách hỏi điều website chưa có:** chatbot chuyển câu hỏi tới quản trị viên
+
+<img src="anh-3-khach.png" width="700" alt="Khách hỏi địa chỉ lớp, chatbot báo chưa có thông tin và đưa số điện thoại">
+
+Ảnh chụp trên bản xem thử, học viên và tiến độ là dữ liệu mẫu.
+
 ## Phiên song song
 
 Mỗi agent có hội thoại riêng, thư mục thử riêng và **sở hữu đúng một file**, nên không ghi đè lên nhau.
