@@ -1,8 +1,8 @@
 # Xây chatbot nhiều đối tượng bằng nhiều agent
 
-Chatbot trên website phục vụ 5 vai: Phụ huynh, Học sinh, Tư vấn viên, Anonymous (khách) và Giáo viên. Ngày 31/12/2026, phần này được xây bằng 4 agent của Claude: 3 agent làm song song, 1 agent kiểm tra độc lập, 1 phiên điều phối giao việc, gộp code và quyết định khi có mâu thuẫn.
+Chatbot trên website phục vụ 5 vai: Phụ huynh, Học sinh, Tư vấn viên, Anonymous (khách) và Giáo viên. Pnày được xây bằng 4 agent của Claude: 3 agent làm song song, 1 agent kiểm tra độc lập, 1 phiên điều phối giao việc, gộp code và quyết định khi có mâu thuẫn.
 
-Nhiều agent được dùng lúc **xây**. Khi chạy, chatbot là một bộ trả lời theo từ khóa, riêng vai Giáo viên dùng trợ lý tra cứu có sẵn.
+Nhiều agent được dùng lúc. Khi chạy, chatbot là một bộ trả lời theo từ khóa, riêng vai Giáo viên dùng trợ lý tra cứu có sẵn.
 
 ## Phiên song song
 
@@ -16,11 +16,10 @@ Mỗi agent có hội thoại riêng, thư mục thử riêng và **sở hữu �
 
 Tổng thời gian chạy là 16 phút 40 giây, trong khi từ lúc dựng khung (commit `58358a8`, 10:21:38) tới lúc gộp xong (commit `aad266e`, 10:36:10) chỉ 14 phút 32 giây.
 
-Ban đầu định cho mỗi agent một git worktree, nhưng phiên làm việc không cho phép, nên chuyển sang chia theo file.
 
 ## Phiếu giao việc
 
-Chung cho mọi agent: chỉ sửa file mình sở hữu; không chạy lệnh git làm đổi repo; không thêm thư viện; không bịa thông tin về lớp học; chỗ không rõ thì chọn cách an toàn hơn và ghi vào báo cáo.
+Chung cho mọi agent: không bịa thông tin về lớp học; chỗ không rõ thì chọn cách an toàn hơn và ghi vào báo cáo.
 
 | | 1. Máy chủ | 2. Bộ trả lời | 3. Giao diện | 4. Kiểm tra độc lập |
 |---|---|---|---|---|
