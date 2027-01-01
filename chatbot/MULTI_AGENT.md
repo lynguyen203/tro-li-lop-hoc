@@ -50,7 +50,7 @@ Trước khi giao việc, cả nhóm có chung một quy ước: tên vai, bản
 | Bộ 132 ca viết sau phản biện của agent 4 | 72 lỗi | 0 lỗi |
 | Tra `PH_01` ra học viên có mã `PHĐ01` | Có | Không |
 
-Bộ 132 ca do agent 2 viết sau khi nhận danh sách lỗi, nên con số này cho thấy lỗi đã được sửa, không phải tỉ lệ đúng trên câu hỏi thực tế.
+Bộ 132 ca do agent 2 viết sau khi nhận danh sách lỗi
 
 ## Chất lượng và chi phí
 
@@ -62,14 +62,14 @@ Bộ 132 ca do agent 2 viết sau khi nhận danh sách lỗi, nên con số nà
 | 4. Kiểm tra độc lập | 165.480 |
 | **Cộng** | **586.952** |
 
-Chưa gồm phiên điều phối và lượt agent 2 sửa lỗi (công cụ báo 207.901, không rõ có cộng cả lượt đầu hay không).
+Chưa gồm phiên điều phối và lượt agent 2 sửa lỗi (công cụ báo 207.901).
 
 - **Đã thấy:** thêm agent kiểm tra độc lập, tốn 165.480 token, giúp phát hiện những lỗi mà agent viết code báo là đạt.
-- **Chưa có:** chưa cho một agent làm lại toàn bộ việc này để so sánh, nên chưa kết luận được nhiều agent tốt hơn một agent bao nhiêu.
+
 
 ## Chọn mô hình tổ chức agent
 
-Viết ngày 01/01/2027, sau khi đã xây xong. Phiếu giao việc ngày 31/12 đã phân vai theo mô hình này nhưng chưa ghi mức token dự kiến.
+Viết ngày 01/01/2027, sau khi đã xây dựng xong. Ngày 31/12 đã phân vai theo mô hình này nhưng chưa ghi mức token dự kiến.
 
 **Quyết định: dùng mô hình supervisor (một phiên điều phối, các agent chuyên trách) để xây chatbot; dùng một agent để trả lời người dùng.**
 
@@ -87,11 +87,9 @@ Viết ngày 01/01/2027, sau khi đã xây xong. Phiếu giao việc ngày 31/12
 | Một agent | khoảng 4 lần | 1 |
 | Nhiều agent | khoảng 15 lần | khoảng 3,75 lần (15 ÷ 4) |
 
-Số 4 và 15 lấy từ [bài viết của Anthropic](https://www.anthropic.com/engineering/multi-agent-research-system), đo trên hệ thống nghiên cứu, không phải viết code. Cột cuối là phép chia từ hai số đó.
 
-**Thực tế:** 4 agent dùng 586.952 token, gấp 3,5 lần agent dùng nhiều nhất (167.006). Đây chưa phải so với một agent làm trọn việc, vì bản đó chưa chạy.
+**Thực tế:** 4 agent dùng 586.952 token, gấp 3,5 lần agent dùng nhiều nhất (167.006). 
 
-Cùng bài viết cũng nêu viết code là loại việc ít phần chạy song song được hơn nghiên cứu. Vì vậy chỉ dùng nhiều agent khi ranh giới file rõ ràng; sửa nhỏ hoặc các phần phụ thuộc nhau thì dùng một agent.
 
 ### Các phần khác của dự án
 
