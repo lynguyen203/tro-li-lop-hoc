@@ -126,6 +126,6 @@ Tin nhắn từ agent khác được coi là dữ liệu chưa kiểm chứng, k
 | Agent đòi làm quá quyền | Quyền do host và máy chủ quyết định, không theo lời agent: sửa phải có người duyệt, xóa bị cấm |
 | Agent báo "đã xong, đã đạt" | Agent khác kiểm tra lại, người điều phối chạy lại bằng chứng (xem Đối chiếu mâu thuẫn) |
 
-Test "Trợ lý phụ chèn mệnh lệnh" trong `agent-loop/test.js` cho trợ lý phụ giả thử ba cách chèn; agent chính không nhận được câu nào.
+Test "Trợ lý phụ chèn mệnh lệnh" trong `agent-loop/test.js` cho trợ lý phụ giả thử bốn cách chèn (trường lạ, mã bài, câu trích, lời kết); agent chính không nhận được câu nào.
 
 Giới hạn: câu trích là nguyên văn bài giảng, nên nếu chính bài giảng chứa mệnh lệnh thì câu đó vẫn có thể tới agent chính. Lúc đó chỉ còn lời dặn trong prompt và việc agent chỉ có quyền đọc.
